@@ -33,7 +33,7 @@ h2{font-size:13px}
 small{font-weight:400;font-size:11px}
 #tray{display:flex;gap:8px;overflow-x:auto;padding:6px 3px;min-height:76px}
 .item{flex:none;width:64px;position:relative;background:#fff7fb;border-radius:14px;padding:5px;aspect-ratio:1;display:flex;align-items:center}
-.item[aria-pressed=true]{background:#ffe0ee;box-shadow:0 0 0 3px #ff9fc4}
+.item:active{background:#ffe0ee;box-shadow:0 0 0 3px #ff9fc4}
 .item b{position:absolute;right:-3px;bottom:-3px;background:#b79be8;color:#fff;border-radius:99px;font-size:10px;padding:1px 6px}
 .empty{flex:1;font-size:12px;align-self:center;text-align:center}
 .note{text-align:center;font-size:11px;opacity:.7;margin-top:6px}

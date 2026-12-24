@@ -95,7 +95,25 @@ const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } c
 /* ---- 画面 ---- */
 const $ = id => document.getElementById(id);
 const pageEl = $('page');
-let current = 0, selected = null, peeling = false;
+let current = 0, peeling = false;
+const HELP = '下のシールを タッチすると はれるよ♪ はったシールは 指で うごかせるよ';
+
+// いまあるシールから いちばん はなれた場所をえらぶ
+function freeSpot(list) {
+  const spots = [[50, 45], [25, 20], [75, 20], [25, 72], [75, 72], [50, 18], [50, 78], [22, 46], [78, 46]];
+  const room = ([x, y]) => Math.min(999, ...list.map(p => Math.hypot(p.x - x, p.y - y)));
+  const [x, y] = spots.reduce((best, s) => room(s) > room(best) ? s : best);
+  return { x, y };
+}
+function stick(s) {
+  if (!state.own[s.id]) return;
+  setPeel(false);
+  state.pages[current].push({ id: s.id, ...freeSpot(state.pages[current]) });
+  if (--state.own[s.id] <= 0) delete state.own[s.id];
+  save(); renderPage(); renderTray();
+  puni(pageEl.lastElementChild);
+  say('ぺたっ！指で すきな場所に うごかしてね♡');
+}
 
 function say(text) { $('talk').textContent = text; }
 function today() { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; }
@@ -119,13 +137,12 @@ function renderTray() {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'item';
-    b.setAttribute('aria-pressed', selected === s.id);
     b.setAttribute('aria-label', `${s.name} ${state.own[s.id]}まい`);
     b.innerHTML = s.art;
     const n = document.createElement('b');
     n.textContent = state.own[s.id];
     b.append(n);
-    b.onclick = () => { selected = s.id; setPeel(false); renderTray(); say(`「${s.name}」を はりたいところを タッチ！`); };
+    b.onclick = () => stick(s);
     return b;
   });
   if (!items.length) {
@@ -168,12 +185,6 @@ pageEl.addEventListener('pointerdown', e => {
     }
     drag = { el, p, id: e.pointerId, x: e.clientX, y: e.clientY, moved: false };
     pageEl.setPointerCapture(e.pointerId);
-  } else if (selected && state.own[selected] && !peeling) {
-    state.pages[current].push({ id: selected, ...pos(e) });
-    if (--state.own[selected] <= 0) { delete state.own[selected]; selected = null; }
-    save(); renderPage(); renderTray();
-    puni(pageEl.lastElementChild);
-    say('ぺたっ！かわいい〜♡');
   }
 });
 pageEl.addEventListener('pointermove', e => {
@@ -223,3 +234,4 @@ $('mascot').innerHTML = FRIENDS[0];
 $('mascot').onclick = () => { friend = (friend + 1) % FRIENDS.length; $('mascot').innerHTML = FRIENDS[friend]; };
 renderPage();
 renderTray();
+say(HELP);
