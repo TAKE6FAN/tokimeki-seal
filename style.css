@@ -50,3 +50,4 @@ small{font-weight:400;font-size:11px}
 @keyframes wiggle{0%,100%{rotate:-6deg}50%{rotate:6deg}}
 @keyframes bob{50%{transform:translateY(-5px)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+@media (hover:hover) and (pointer:fine){#tray{flex-wrap:wrap;max-height:160px;overflow-y:auto}}
