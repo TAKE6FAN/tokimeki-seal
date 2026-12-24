@@ -81,7 +81,7 @@ function stick(s) {
   if (--state.own[s.id] <= 0) delete state.own[s.id];
   save(); renderPage(); renderTray();
   puni(pageEl.lastElementChild);
-  say(s.rare === 3 ? 'プリズムどうしを かさねると…？ なにかが おこるかも！' : 'ぺたっ！指で すきな場所に うごかしてね♡');
+  say('ぺたっ！指で すきな場所に うごかしてね♡');
 }
 
 function say(text) { $('talk').textContent = text; }
@@ -128,8 +128,7 @@ function renderTray() {
   tray.scrollLeft = left;
   const seen = new Set([...state.seen, ...Object.keys(state.own), ...state.pages.flat().map(p => p.id)]);
   if (seen.size !== state.seen.length) { state.seen = [...seen]; save(); }
-  const book = SEALS.filter(s => s.rare < 4); // ハーフは おまけなので 数に 入れない
-  $('count').textContent = `あつめた ${book.filter(s => seen.has(s.id)).length}/${book.length}　🎁あと${GOAL - state.point}`;
+  $('count').textContent = `あつめた ${seen.size}/${SEALS.length}　🎁あと${GOAL - state.point}`;
   const done = state.last === today();
   $('gacha').disabled = done;
   $('gacha').textContent = done ? 'また あした♪' : 'たまごをわる';
@@ -168,28 +167,11 @@ pageEl.addEventListener('pointermove', e => {
 });
 const drop = e => {
   if (!drag || e.pointerId !== drag.id) return;
-  const d = drag;
+  if (drag.moved) save(); else { puni(drag.el); say('ぷにっ♪'); }
   drag = null;
-  if (d.moved) { save(); fuse(d.p); } else { puni(d.el); say('ぷにっ♪'); }
 };
 pageEl.addEventListener('pointerup', drop);
 pageEl.addEventListener('pointercancel', drop);
-
-/* ---- がったい（プリズムどうしを かさねると ハーフに） ---- */
-function fuse(p) {
-  if (BY_ID.get(p.id).rare !== 3) return;
-  const r = pageEl.getBoundingClientRect(), list = state.pages[current];
-  const near = list.filter(q => q !== p && BY_ID.get(q.id).rare === 3 && Math.hypot((q.x - p.x) * r.width, (q.y - p.y) * r.height) / 100 < r.width * .14);
-  if (!near.length) return;
-  const q = near.find(o => o.id !== p.id);
-  if (!q) return say('おなじ プリズムだね。ちがう プリズムと かさねてみて！');
-  if (!confirm(`「${BY_ID.get(p.id).name}」と「${BY_ID.get(q.id).name}」を がったいする？（2まいが ハーフシール 1まいに なるよ）`)) return;
-  const half = BY_ID.get(halfId(p.id, q.id));
-  state.pages[current] = [...list.filter(o => o !== p && o !== q), { id: half.id, x: q.x, y: q.y }];
-  save(); renderPage(); renderTray();
-  reveal(half, 'がったい ちゅう…！');
-  say('ハーフシール たんじょう！');
-}
 
 /* ---- たまごガチャ ---- */
 let prize = null;
@@ -235,7 +217,7 @@ function reveal(got, wait) {
   setTimeout(() => {
     egg.className = 'pop';
     egg.innerHTML = got.art;
-    $('gotName').textContent = ['', '✨キラキラ✨ ', '🌟ちょうレア🌟 ', '🌈グレードアップ🌈 ', '💞がったい💞 '][got.rare] + got.name;
+    $('gotName').textContent = ['', '✨キラキラ✨ ', '🌟ちょうレア🌟 ', '🌈グレードアップ🌈 '][got.rare] + got.name;
     if (got.rare >= 2) egg.classList.add('ur');
     $('close').disabled = false;
     $('close').focus();

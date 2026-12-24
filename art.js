@@ -157,15 +157,14 @@ const reindeer = animal('#d3a078', '#a9dcb0', {
   front: '<circle cx="50" cy="54" r="6" fill="#ff5c6f" stroke="#8a6079" stroke-width="2.500"/><circle cx="48" cy="52" r="1.800" fill="#fff"/>' });
 SEALS.push({ id: 'santa_san', name: 'サンタさん', art: santaSan, rare: 0 }, { id: 'reindeer', name: 'トナカイの ベル', art: reindeer, rare: 0 });
 
-/* ---- プリズム（10まい あつめると 出る）と ハーフ（プリズムどうしの がったい） ---- */
+/* ---- プリズム（10まい あつめると 出る） ---- */
 const PRISM = [['egg', 'ぽわたま'], ['chick', 'ぷりんぴよ'], ['seal', 'しずくん'], ['cat', 'ほしにゃん'], ['hog', 'いちごはり'], ['rabbit', 'みみ'], ['panda', 'ささまる'], ['squirrel', 'くるみ'], ['bear', 'はちみつ'], ['heart', 'ハート']];
 const prismDefs = '<defs><linearGradient id="prism" gradientUnits="userSpaceOnUse" x1="5" y1="5" x2="95" y2="95">' +
   ['#ff7eb6', '#ffc65c', '#fff27a', '#86ecb0', '#79cfff', '#c79bff', '#ff7eb6'].map((c, i) => `<stop offset="${i / 6}" stop-color="${c}"/>`).join('') +
-  '</linearGradient><clipPath id="halfL"><path d="M-40-40H50V140H-40z"/></clipPath><clipPath id="halfR"><path d="M50-40H140V140H50z"/></clipPath></defs>';
+  '</linearGradient></defs>';
 const prismArt = id => inner(SEALS.find(s => s.id === id).art).replaceAll('fill="#fff" stroke="#fff" stroke-width="12"', 'fill="url(#prism)" stroke="url(#prism)" stroke-width="17"');
 const prismStars = spark(8, 18, 10, '#ffe45c', 1) + spark(93, 26, 8, '#8fdcff', 2) + spark(10, 84, 7, '#ff9fd0', 3) + spark(91, 82, 10, '#ffe45c', 2);
-const PRISM_ARTS = PRISM.map(([id]) => prismArt(id));
-SEALS.push(...PRISM.map(([id, name], i) => ({ id: `pr_${id}`, name: `プリズム ${name}`, art: svg(prismDefs + PRISM_ARTS[i] + prismStars), rare: 3 })));
+SEALS.push(...PRISM.map(([id, name]) => ({ id: `pr_${id}`, name: `プリズム ${name}`, art: svg(prismDefs + prismArt(id) + prismStars), rare: 3 })));
 
 const ANIMALS = ['reindeer', 'squirrel', 'panda', 'rabbit', 'bear', 'fox', 'tanuki', 'frog', 'elephant', 'sheep', 'koala'];
 const FRIEND_RE = /^(egg|sprout|berry|sleep|santa|santa_san|gold|chick|cat|seal|hog)2?$/;
