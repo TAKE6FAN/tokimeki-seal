@@ -45,7 +45,7 @@ def main():
 
         # 飾った見本（もり）
         p = new()
-        p.click('#tabs button:nth-child(6)')
+        p.click('#tabs button[data-page="5"]')
         for i, (n, x, y) in enumerate([('りすの くるみ', .22, .78), ('うさぎの みみ', .5, .72), ('くまの はちみつ', .78, .8), ('パンダの ささまる', .34, .5), ('おほしさま', .8, .16), ('てんし ぽわたま', .2, .2), ('きつねの こんた', .66, .48)]):
             p.click(item(n)); move(p, i, x, y)
         shot(p, 'decorated')
@@ -77,10 +77,10 @@ def main():
         p.evaluate(MARK, []); p.click('#tradeModal summary'); p.evaluate(MARK, [['#tradeModal details', '1']]); card(p, 'sent')
         q = new(); q.click('#trade'); q.fill('#input', code); q.evaluate(MARK, [['#input', '1'], ['#take', '2', 'r']]); card(q, 'take1')
         q.evaluate(MARK, []); q.click('#take'); q.evaluate(MARK, [['#tradeMsg', '3'], ['#friends', '4']]); card(q, 'take2'); print(q.inner_text('#tradeMsg'))
-        # シート9枚
+        # シート
         p = new()
-        for i in range(9):
-            p.click(f'#tabs button:nth-child({i + 1})'); p.locator('#page').screenshot(path=str(OUT / f'sheet{i + 1}.png'))
+        for i in range(11):
+            p.click(f'#tabs button[data-page="{i}"]'); p.locator('#page').screenshot(path=str(OUT / f'sheet{i + 1}.png'))
         # ずかん
         p = new(700, 400, False)
         for cat in ('friend', 'animal', 'angeldevil', 'item', 'ultra'):

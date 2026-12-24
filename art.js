@@ -145,8 +145,20 @@ SEALS.push(...[
     y: 50, front: '<ellipse cx="50" cy="55" rx="7" ry="9" fill="#5b4a57"/>' })],
 ].map(([id, name, a]) => ({ id, name, art: a, rare: 0 })));
 
-const ANIMALS = ['squirrel', 'panda', 'rabbit', 'bear', 'fox', 'tanuki', 'frog', 'elephant', 'sheep', 'koala'];
-const FRIEND_RE = /^(egg|sprout|berry|sleep|santa|gold|chick|cat|seal|hog)2?$/;
+/* ---- クリスマス ---- */
+const santaSan = svg(shirt('#f0687c') + puffy(HEAD, '#ffe6d6',
+  PA('M15 55q10 8 20 7q8-6 15 0q7-6 15 0q10 1 20-7q5 30-17 34q-7 6-18 5q-11 1-18-5q-22-4-17-34z', '#ffffff') + face(50)) +
+  `<g transform="translate(-15 -15) scale(1.300)">${santaHat}</g>`);
+const antler = mirror(['M32 24Q28 8 14-2M25 9Q17 11 9 8M21 4Q24-4 22-10'].map(d =>
+  `<path d="${d}" fill="none" stroke="${LINE}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#b98a63" stroke-width="4.500" stroke-linecap="round" stroke-linejoin="round"/>`).join(''));
+const reindeer = animal('#d3a078', '#a9dcb0', {
+  back: antler + mirror(PA('M24 34Q4 22-2 34Q4 48 20 46z', '#d3a078')),
+  mid: '<ellipse cx="50" cy="63" rx="18" ry="13" fill="#fbe6cd"/>', y: 53,
+  front: '<circle cx="50" cy="54" r="6" fill="#ff5c6f" stroke="#8a6079" stroke-width="2.500"/><circle cx="48" cy="52" r="1.800" fill="#fff"/>' });
+SEALS.push({ id: 'santa_san', name: 'サンタさん', art: santaSan, rare: 0 }, { id: 'reindeer', name: 'トナカイの ベル', art: reindeer, rare: 0 });
+
+const ANIMALS = ['reindeer', 'squirrel', 'panda', 'rabbit', 'bear', 'fox', 'tanuki', 'frog', 'elephant', 'sheep', 'koala'];
+const FRIEND_RE = /^(egg|sprout|berry|sleep|santa|santa_san|gold|chick|cat|seal|hog)2?$/;
 for (const s of SEALS) {
   s.cat = ANIMALS.includes(s.id) ? 'animal' : /angel/.test(s.id) ? 'angel' : /devil/.test(s.id) ? 'devil'
     : FRIEND_RE.test(s.id) && s.id !== 'berry2' ? 'friend' : 'item';
@@ -159,7 +171,20 @@ const puff = (x, y, s, c = '#fff') => `<g fill="${c}" transform="translate(${x} 
 const star4 = (x, y, r, c) => `<path d="M${x} ${y - r}Q${x} ${y} ${x + r} ${y}Q${x} ${y} ${x} ${y + r}Q${x} ${y} ${x - r} ${y}Q${x} ${y} ${x} ${y - r}z" fill="${c}"/>`;
 const pine = (x, y, s, c) => `<g transform="translate(${x} ${y}) scale(${s})"><rect x="-3" y="14" width="6" height="10" fill="#b98a63"/><path d="M0-22L12-2H6L16 16H-16L-6-2h-6z" fill="${c}"/></g>`;
 const bat = (x, y, s) => `<path transform="translate(${x} ${y}) scale(${s})" d="M0 0q4-6 10-4q-2 2-1 5q-3-2-5 1q-2-3-4 0q-2-3-4 0q-2-3-5-1q1-3-1-5q6-2 10 4z" fill="#a98bd6"/>`;
+const flakes = [[8, 12], [24, 30], [40, 8], [58, 24], [70, 44], [90, 34], [12, 52], [34, 56], [52, 44], [94, 60], [66, 8], [46, 72], [4, 76]]
+  .map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${[1.6, 1, 1.3][i % 3]}" fill="#fff" opacity=".9"/>`).join('');
+const xmasTree = `<g transform="translate(24 98)"><rect x="-3" y="14" width="6" height="9" fill="#a87a55"/><path d="M0-36L13-14H7L18 1H10L22 17H-22L-10 1H-18L-7-14H-13z" fill="#4f9f6e"/>` +
+  `<path d="M-9-11q9 6 19-1M-13 5q13 8 27-1" fill="none" stroke="#ffe58a" stroke-width="1.500"/><g fill="#ff8fa8"><circle cx="-4" cy="-18" r="1.900"/><circle cx="8" cy="0" r="1.900"/><circle cx="-13" cy="12" r="1.900"/></g><g fill="#a8dcf5"><circle cx="4" cy="-8" r="1.900"/><circle cx="-7" cy="2" r="1.900"/><circle cx="12" cy="12" r="1.900"/></g></g>` + star4(24, 62, 7, '#ffe066');
+const house = '<g transform="translate(76 101)"><path d="M9-20h6v12H9z" fill="#b5705f"/><rect x="-14" y="-4" width="28" height="20" fill="#d98f78"/><path d="M-19-3L0-21L19-3z" fill="#fff"/><rect x="-10" y="1" width="8" height="8" rx="1" fill="#ffe58a"/><path d="M-6 1v8M-10 5h8" stroke="#a86450" stroke-width="1"/><path d="M3 16V5q4-4 8 0v11z" fill="#8a5a4a"/></g>';
+// 門松（竹3本・松・こも）と 鏡もち
+const bamboo = (x, top, c) => `<path d="M${x - 2.8} 0V${top + 4}l5.600-4V0z" fill="${c}" stroke="#4f8a5b" stroke-width=".7"/><ellipse cx="${x}" cy="${top + 2}" rx="3.200" ry="1.300" fill="#f3f7d0" transform="rotate(-35 ${x} ${top + 2})"/><path d="M${x - 2.8} ${top / 2}h5.600" stroke="#4f8a5b" stroke-width=".8"/>`;
+const kadomatsu = x => `<g transform="translate(${x} 110)">${bamboo(-5.500, -21, '#8ccf86')}${bamboo(5.500, -17, '#8ccf86')}${bamboo(0, -30, '#a3dc97')}` +
+  '<path d="M-11-2q-3-6 2-9l3 4l3-6l3 6l3-6l3 5l4-2q3 4 0 8z" fill="#4f9f6e"/><rect x="-9" y="-3" width="18" height="13" rx="2" fill="#e3bd7c"/><path d="M-9 1h18M-9 6h18" stroke="#c08f4d" stroke-width="1.400"/><g fill="#ff6f86"><circle cx="-6" cy="-5" r="1.900"/><circle cx="7" cy="-4" r="1.900"/></g></g>';
+const kagami = '<g transform="translate(50 110)"><path d="M-13 3h26l-3 8h-20z" fill="#e8604f"/><path d="M-15 1h30v3h-30z" fill="#fff"/><ellipse cx="0" cy="-3" rx="12" ry="5.500" fill="#fff" stroke="#e5d3bd" stroke-width=".8"/><ellipse cx="0" cy="-10" rx="8.500" ry="4.500" fill="#fff" stroke="#e5d3bd" stroke-width=".8"/><circle cx="0" cy="-17" r="4.200" fill="#ffa53d"/><path d="M0-21q5-5 8-1q-4 3-8 1z" fill="#5fae6a"/></g>';
 const SCENES = {
+  10: scene('<circle cx="80" cy="66" r="11" fill="#ff6a5b"/>' + puff(8, 26, .9) + puff(62, 14, .8) + '<path d="M0 108L38 64q6-3 12 0L92 108z" fill="#8ea9de"/><path d="M38 64q6-3 12 0l10 10.500l-5 2l-5-4l-6 5l-6-5l-5 4l-4-2z" fill="#fff"/>' +
+    puff(76, 86, .7) + puff(0, 82, .6) + '<path d="M0 106q50-9 100 0v19H0z" fill="#c3e3a6"/>' + kadomatsu(14) + kadomatsu(86) + kagami),
+  9: scene('<circle cx="80" cy="17" r="9" fill="#fff3b8"/>' + flakes + '<path d="M0 103q28-14 56-4t44-6v45H0z" fill="#e6eefc"/>' + pine(50, 92, .7, '#5f93a0') + pine(95, 90, .6, '#5f93a0') + xmasTree + house + '<path d="M0 119q40-8 100 0v8H0z" fill="#fff"/>'),
   3: scene(star4(20, 18, 6, '#ffdc6b') + star4(80, 40, 4, '#ffdc6b') + star4(45, 70, 3, '#ffdc6b') + puff(6, 30, .8) + puff(68, 16, .9) + puff(55, 60, .6) + puff(-6, 118, 2) + puff(36, 124, 2.2) + puff(78, 116, 1.8)),
   4: scene('<path d="M76 8a14 14 0 1 0 14 20a11 11 0 1 1-14-20z" fill="#ffe58a"/>' + bat(22, 22, 1.2) + bat(52, 40, .8) + bat(84, 62, 1) + star4(12, 55, 3, '#ff8fc8') + star4(62, 14, 2.500, '#fff') + star4(38, 75, 2, '#fff') + '<path d="M0 125V104l8-12l4 10h8v-16l6-10l6 10v18l12-4l8 8l10-6h8V84l7-12l7 12v20l8-6l8 8v19z" fill="#3b2457"/>'),
   5: scene(puff(10, 20, .7) + puff(64, 32, .9) + '<path d="M0 96q50-22 100 0v29H0z" fill="#a8d99a"/>' + pine(14, 84, 1.200, '#6fbf82') + pine(34, 92, .8, '#8fd094') + pine(84, 82, 1.300, '#6fbf82') + pine(66, 93, .7, '#8fd094') + '<path d="M0 112q50-12 100 0v13H0z" fill="#87c877"/>'),

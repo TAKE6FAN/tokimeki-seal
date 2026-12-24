@@ -2,8 +2,9 @@
 /* ---- きろく（読みこむときに中身をチェック） ---- */
 const KEY = 'tokimeki-seal-v1';
 const clamp = v => Math.min(92, Math.max(8, Number(v) || 50));
-const PAGE_NAMES = ['いちごミルク', 'ソーダ', 'ラベンダー', 'てんし', 'あくま', 'もり', 'うみ', 'さばく', 'しばふ'];
-const NEW_IN_V2 = SEALS.filter(s => ['angel', 'devil', 'animal'].includes(s.cat) && s.rare === 0).map(s => s.id);
+const PAGE_NAMES = ['いちごミルク', 'ソーダ', 'ラベンダー', 'てんし', 'あくま', 'もり', 'うみ', 'さばく', 'しばふ', 'クリスマス', 'お正月'];
+const NEW_IN_V3 = ['santa_san', 'reindeer'];
+const NEW_IN_V2 = SEALS.filter(s => ['angel', 'devil', 'animal'].includes(s.cat) && s.rare === 0 && s.id !== 'reindeer').map(s => s.id);
 const COLORS = ['いちご', 'ソーダ', 'ラベンダー', 'みかん', 'メロン', 'ミルク', 'そら', 'さくら'];
 const PETS = ['りす', 'パンダ', 'うさぎ', 'くま', 'ねこ', 'ぴよ', 'あざらし', 'はりねずみ'];
 const rand = n => crypto.getRandomValues(new Uint32Array(1))[0] % n;
@@ -28,11 +29,11 @@ function parseCode(text) {
 }
 function load() {
   const fresh = {
-    v: 2, own: { egg: 1, chick: 1, cat: 1, seal: 1, hog: 1, santa: 1, tree: 1, heart: 2, star: 2 },
+    v: 3, own: { egg: 1, chick: 1, cat: 1, seal: 1, hog: 1, santa: 1, tree: 1, heart: 2, star: 2 },
     pages: PAGE_NAMES.map(() => []), last: '', seen: [],
     me: { a: rand(8), b: rand(8), id: randomText(6) }, friends: {}, used: [], sent: [],
   };
-  for (const id of NEW_IN_V2) fresh.own[id] = 1;
+  for (const id of [...NEW_IN_V2, ...NEW_IN_V3]) fresh.own[id] = 1;
   try {
     const d = JSON.parse(localStorage.getItem(KEY));
     if (!d) return fresh;
@@ -41,7 +42,8 @@ function load() {
       const n = Math.floor(Number(d.own[s.id]));
       if (n > 0) own[s.id] = Math.min(n, 999);
     }
-    if (d.v !== 2) for (const id of NEW_IN_V2) own[id] = (own[id] || 0) + 1; // まえの版の人にも くばる
+    const gifts = [...(d.v >= 2 ? [] : NEW_IN_V2), ...(d.v >= 3 ? [] : NEW_IN_V3)]; // まえの版の人にも くばる
+    for (const id of gifts) own[id] = (own[id] || 0) + 1;
     const pages = PAGE_NAMES.map((_, i) => (d.pages[i] || []).filter(p => BY_ID.has(p.id)).slice(0, 200)
       .map(p => ({ id: p.id, x: clamp(p.x), y: clamp(p.y) })));
     const me = d.me && /^[a-z0-9]{6}$/.test(d.me.id) ? { a: word(d.me.a), b: word(d.me.b), id: d.me.id } : fresh.me;
@@ -50,7 +52,7 @@ function load() {
       if (/^[a-z0-9]{6}$/.test(id)) friends[id] = { a: word(f.a), b: word(f.b), n: Math.min(999, Math.floor(Number(f.n)) || 1) };
     }
     const strings = v => (Array.isArray(v) ? v.filter(x => typeof x === 'string') : []);
-    return { v: 2, own, pages, last: String(d.last), seen: strings(d.seen).filter(id => BY_ID.has(id)), me, friends,
+    return { v: 3, own, pages, last: String(d.last), seen: strings(d.seen).filter(id => BY_ID.has(id)), me, friends,
       used: strings(d.used).slice(-500), sent: strings(d.sent).filter(c => parseCode(c)).slice(-5) };
   } catch { return fresh; }
 }
