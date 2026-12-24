@@ -22,6 +22,7 @@ const makeCode = (me, sealId) => {
   const body = `tk-${me.a}${me.b}-${me.id}-${sealId}-${randomText(4)}`;
   return `${body}-${checksum(body)}`;
 };
+const GOAL = 10, TRADE_POINTS = 3; // 10まいで プリズム1まい。こうかんで かぞえるのは 1日3まいまで
 function parseCode(text) {
   const m = String(text).toLowerCase().match(/(tk-([0-7])([0-7])-([a-z0-9]{6})-([a-z0-9_]{1,12})-[a-z0-9]{4})-([a-z0-9]{4})/);
   if (!m || checksum(m[1]) !== m[6] || !BY_ID.has(m[5])) return null;
@@ -31,7 +32,7 @@ function load() {
   const fresh = {
     v: 3, own: { egg: 1, chick: 1, cat: 1, seal: 1, hog: 1, santa: 1, tree: 1, heart: 2, star: 2 },
     pages: PAGE_NAMES.map(() => []), last: '', seen: [],
-    me: { a: rand(8), b: rand(8), id: randomText(6) }, friends: {}, used: [], sent: [],
+    me: { a: rand(8), b: rand(8), id: randomText(6) }, friends: {}, used: [], sent: [], point: 0, bonus: { day: '', n: 0 },
   };
   for (const id of [...NEW_IN_V2, ...NEW_IN_V3]) fresh.own[id] = 1;
   try {
@@ -53,7 +54,8 @@ function load() {
     }
     const strings = v => (Array.isArray(v) ? v.filter(x => typeof x === 'string') : []);
     return { v: 3, own, pages, last: String(d.last), seen: strings(d.seen).filter(id => BY_ID.has(id)), me, friends,
-      used: strings(d.used).slice(-500), sent: strings(d.sent).filter(c => parseCode(c)).slice(-5) };
+      used: strings(d.used).slice(-500), sent: strings(d.sent).filter(c => parseCode(c)).slice(-5),
+      point: Math.min(GOAL - 1, Math.max(0, Math.floor(Number(d.point)) || 0)), bonus: { day: String(d.bonus?.day || ''), n: Math.floor(Number(d.bonus?.n)) || 0 } };
   } catch { return fresh; }
 }
 const state = load();
@@ -79,7 +81,7 @@ function stick(s) {
   if (--state.own[s.id] <= 0) delete state.own[s.id];
   save(); renderPage(); renderTray();
   puni(pageEl.lastElementChild);
-  say('ぺたっ！指で すきな場所に うごかしてね♡');
+  say(s.rare === 3 ? 'プリズムどうしを かさねると…？ なにかが おこるかも！' : 'ぺたっ！指で すきな場所に うごかしてね♡');
 }
 
 function say(text) { $('talk').textContent = text; }
@@ -94,7 +96,7 @@ function renderPage() {
   bg.innerHTML = SCENES[current] || '';
   pageEl.replaceChildren(bg, ...state.pages[current].map((p, i) => {
     const el = document.createElement('div');
-    el.className = 'seal' + (BY_ID.get(p.id).rare === 2 ? ' ur' : '');
+    el.className = 'seal' + (BY_ID.get(p.id).rare >= 2 ? ' ur' : '');
     el.dataset.i = i;
     el.innerHTML = BY_ID.get(p.id).art; // 上で定義した固定の絵だけ
     place(el, p);
@@ -106,7 +108,7 @@ function renderTray() {
   const items = SEALS.filter(s => state.own[s.id] && (filter === 'all' || s.cat === filter)).map(s => {
     const b = document.createElement('button');
     b.type = 'button';
-    b.className = 'item' + (s.rare === 2 ? ' ur' : '');
+    b.className = 'item' + (s.rare >= 2 ? ' ur' : '');
     b.setAttribute('aria-label', `${s.name} ${state.own[s.id]}まい`);
     b.innerHTML = s.art;
     const n = document.createElement('b');
@@ -126,7 +128,8 @@ function renderTray() {
   tray.scrollLeft = left;
   const seen = new Set([...state.seen, ...Object.keys(state.own), ...state.pages.flat().map(p => p.id)]);
   if (seen.size !== state.seen.length) { state.seen = [...seen]; save(); }
-  $('count').textContent = `あつめた ${seen.size}/${SEALS.length}`;
+  const book = SEALS.filter(s => s.rare < 4); // ハーフは おまけなので 数に 入れない
+  $('count').textContent = `あつめた ${book.filter(s => seen.has(s.id)).length}/${book.length}　🎁あと${GOAL - state.point}`;
   const done = state.last === today();
   $('gacha').disabled = done;
   $('gacha').textContent = done ? 'また あした♪' : 'たまごをわる';
@@ -165,13 +168,50 @@ pageEl.addEventListener('pointermove', e => {
 });
 const drop = e => {
   if (!drag || e.pointerId !== drag.id) return;
-  if (drag.moved) save(); else { puni(drag.el); say('ぷにっ♪'); }
+  const d = drag;
   drag = null;
+  if (d.moved) { save(); fuse(d.p); } else { puni(d.el); say('ぷにっ♪'); }
 };
 pageEl.addEventListener('pointerup', drop);
 pageEl.addEventListener('pointercancel', drop);
 
+/* ---- がったい（プリズムどうしを かさねると ハーフに） ---- */
+function fuse(p) {
+  if (BY_ID.get(p.id).rare !== 3) return;
+  const r = pageEl.getBoundingClientRect(), list = state.pages[current];
+  const near = list.filter(q => q !== p && BY_ID.get(q.id).rare === 3 && Math.hypot((q.x - p.x) * r.width, (q.y - p.y) * r.height) / 100 < r.width * .14);
+  if (!near.length) return;
+  const q = near.find(o => o.id !== p.id);
+  if (!q) return say('おなじ プリズムだね。ちがう プリズムと かさねてみて！');
+  if (!confirm(`「${BY_ID.get(p.id).name}」と「${BY_ID.get(q.id).name}」を がったいする？（2まいが ハーフシール 1まいに なるよ）`)) return;
+  const half = BY_ID.get(halfId(p.id, q.id));
+  state.pages[current] = [...list.filter(o => o !== p && o !== q), { id: half.id, x: q.x, y: q.y }];
+  save(); renderPage(); renderTray();
+  reveal(half, 'がったい ちゅう…！');
+  say('ハーフシール たんじょう！');
+}
+
 /* ---- たまごガチャ ---- */
+let prize = null;
+function addPoint(trade) {
+  if (trade) {
+    if (state.bonus.day !== today()) state.bonus = { day: today(), n: 0 };
+    if (state.bonus.n >= TRADE_POINTS) return;
+    state.bonus.n++;
+  }
+  if (++state.point < GOAL) return;
+  state.point = 0;
+  const all = SEALS.filter(s => s.rare === 3), fresh = all.filter(s => !state.seen.includes(s.id)); // まだ ないものから 出す
+  const list = fresh.length ? fresh : all;
+  prize = list[rand(list.length)];
+  state.own[prize.id] = Math.min(999, (state.own[prize.id] || 0) + 1);
+}
+function showPrize() {
+  if (!prize) return;
+  const p = prize;
+  prize = null;
+  reveal(p, `${GOAL}まい あつまった！ なにかが くるよ…！`);
+}
 const eggArt = svg(puffy(EGG, '#fff0b8', '<path d="M17 56l12-9l11 10l11-10l11 10l11-10l10 9" fill="none" stroke="#ff9fc4" stroke-width="5"/>' + face(68)));
 $('gacha').onclick = () => {
   if (state.last === today()) return renderTray();
@@ -181,23 +221,27 @@ $('gacha').onclick = () => {
   const got = pool[Math.floor(Math.random() * pool.length)];
   state.own[got.id] = (state.own[got.id] || 0) + 1;
   state.last = today();
+  addPoint(false);
   save(); renderTray();
+  reveal(got, 'なにが でるかな…？');
+};
+function reveal(got, wait) {
   const egg = $('egg');
   egg.className = 'shake';
   egg.innerHTML = eggArt;
-  $('gotName').textContent = 'なにが でるかな…？';
+  $('gotName').textContent = wait;
   $('close').disabled = true;
   $('modal').hidden = false;
   setTimeout(() => {
     egg.className = 'pop';
     egg.innerHTML = got.art;
-    $('gotName').textContent = ['', '✨キラキラ✨ ', '🌟ちょうレア🌟 '][got.rare] + got.name;
-    if (got.rare === 2) egg.classList.add('ur');
+    $('gotName').textContent = ['', '✨キラキラ✨ ', '🌟ちょうレア🌟 ', '🌈グレードアップ🌈 ', '💞がったい💞 '][got.rare] + got.name;
+    if (got.rare >= 2) egg.classList.add('ur');
     $('close').disabled = false;
     $('close').focus();
   }, 1300);
-};
-$('close').onclick = () => { $('modal').hidden = true; };
+}
+$('close').onclick = () => { $('modal').hidden = true; showPrize(); };
 $('peel').onclick = () => { setPeel(!peeling); say(peeling ? 'はがしたい シールを タッチしてね' : 'はがすの おしまい！'); };
 $('tabs').replaceChildren(...PAGE_NAMES.map((name, i) => {
   const b = document.createElement('button');
@@ -269,9 +313,11 @@ $('take').onclick = () => {
   state.used = [...state.used, got.code].slice(-500);
   const isNew = !state.friends[got.from];
   state.friends[got.from] = { a: got.a, b: got.b, n: (state.friends[got.from]?.n || 0) + 1 };
+  addPoint(true);
   save(); renderTray(); renderTrade();
   $('input').value = '';
   $('tradeMsg').textContent = `${nameOf(got)}から「${BY_ID.get(got.sealId).name}」が とどいたよ！${isNew ? ' あたらしい ともだちだね♪' : ''}`;
+  if (prize) { $('tradeModal').hidden = true; showPrize(); }
 };
 
 const FRIENDS = [buddy(shellHat), chick(false), seal(false), cat(false), hog(false)];

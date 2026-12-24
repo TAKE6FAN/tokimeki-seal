@@ -157,10 +157,25 @@ const reindeer = animal('#d3a078', '#a9dcb0', {
   front: '<circle cx="50" cy="54" r="6" fill="#ff5c6f" stroke="#8a6079" stroke-width="2.500"/><circle cx="48" cy="52" r="1.800" fill="#fff"/>' });
 SEALS.push({ id: 'santa_san', name: 'サンタさん', art: santaSan, rare: 0 }, { id: 'reindeer', name: 'トナカイの ベル', art: reindeer, rare: 0 });
 
+/* ---- プリズム（10まい あつめると 出る）と ハーフ（プリズムどうしの がったい） ---- */
+const PRISM = [['egg', 'ぽわたま'], ['chick', 'ぷりんぴよ'], ['seal', 'しずくん'], ['cat', 'ほしにゃん'], ['hog', 'いちごはり'], ['rabbit', 'みみ'], ['panda', 'ささまる'], ['squirrel', 'くるみ'], ['bear', 'はちみつ'], ['heart', 'ハート']];
+const prismDefs = '<defs><linearGradient id="prism" gradientUnits="userSpaceOnUse" x1="5" y1="5" x2="95" y2="95">' +
+  ['#ff7eb6', '#ffc65c', '#fff27a', '#86ecb0', '#79cfff', '#c79bff', '#ff7eb6'].map((c, i) => `<stop offset="${i / 6}" stop-color="${c}"/>`).join('') +
+  '</linearGradient><clipPath id="halfL"><path d="M-40-40H50V140H-40z"/></clipPath><clipPath id="halfR"><path d="M50-40H140V140H50z"/></clipPath></defs>';
+const prismArt = id => inner(SEALS.find(s => s.id === id).art).replaceAll('fill="#fff" stroke="#fff" stroke-width="12"', 'fill="url(#prism)" stroke="url(#prism)" stroke-width="17"');
+const prismStars = spark(8, 18, 10, '#ffe45c', 1) + spark(93, 26, 8, '#8fdcff', 2) + spark(10, 84, 7, '#ff9fd0', 3) + spark(91, 82, 10, '#ffe45c', 2);
+const PRISM_ARTS = PRISM.map(([id]) => prismArt(id));
+SEALS.push(...PRISM.map(([id, name], i) => ({ id: `pr_${id}`, name: `プリズム ${name}`, art: svg(prismDefs + PRISM_ARTS[i] + prismStars), rare: 3 })));
+const halfId = (a, b) => 'h_' + [a, b].map(id => PRISM.findIndex(p => `pr_${p[0]}` === id)).sort().join('');
+PRISM.forEach(([, a], i) => PRISM.forEach(([, b], j) => {
+  if (i < j) SEALS.push({ id: `h_${i}${j}`, name: `ハーフ ${a}×${b}`, rare: 4,
+    art: svg(`${prismDefs}<g clip-path="url(#halfL)">${PRISM_ARTS[i]}</g><g clip-path="url(#halfR)">${PRISM_ARTS[j]}</g><path d="M50 4V96" stroke="#fff" stroke-width="2" stroke-dasharray="4 3" stroke-linecap="round"/>${prismStars}${spark(50, 0, 9, '#ff9fd0', 1)}`) });
+}));
+
 const ANIMALS = ['reindeer', 'squirrel', 'panda', 'rabbit', 'bear', 'fox', 'tanuki', 'frog', 'elephant', 'sheep', 'koala'];
 const FRIEND_RE = /^(egg|sprout|berry|sleep|santa|santa_san|gold|chick|cat|seal|hog)2?$/;
 for (const s of SEALS) {
-  s.cat = ANIMALS.includes(s.id) ? 'animal' : /angel/.test(s.id) ? 'angel' : /devil/.test(s.id) ? 'devil'
+  s.cat = s.rare > 2 ? (s.id === 'pr_heart' ? 'item' : ANIMALS.includes(s.id.slice(3)) ? 'animal' : 'friend') : ANIMALS.includes(s.id) ? 'animal' : /angel/.test(s.id) ? 'angel' : /devil/.test(s.id) ? 'devil'
     : FRIEND_RE.test(s.id) && s.id !== 'berry2' ? 'friend' : 'item';
 }
 const BY_ID = new Map(SEALS.map(s => [s.id, s]));
