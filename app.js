@@ -67,7 +67,7 @@ const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } c
 const $ = id => document.getElementById(id);
 const pageEl = $('page');
 let current = 0, peeling = false, filter = 'all';
-const HELP = '下のシールを タッチすると はれるよ♪ はったシールは 指で うごかせるよ';
+const HELP = 'タッチで はれるよ♪ 指で うごかせるよ';
 
 // いまあるシールから いちばん はなれた場所をえらぶ
 function freeSpot(list) {
@@ -130,7 +130,7 @@ function renderTray() {
   tray.scrollLeft = left;
   const seen = new Set([...state.seen, ...Object.keys(state.own), ...state.pages.flat().map(p => p.id)]);
   if (seen.size !== state.seen.length) { state.seen = [...seen]; save(); }
-  $('count').textContent = `あつめた ${seen.size}/${SEALS.length}　🎁あと${GOAL - state.point}`;
+  $('count').textContent = `あつめた ${seen.size}/${SEALS.length} 🎁あと${GOAL - state.point}`;
   const done = state.last === today();
   $('gacha').disabled = done;
   $('gacha').textContent = done ? 'また あした♪' : 'たまごをわる';
@@ -304,6 +304,15 @@ $('take').onclick = () => {
   $('tradeMsg').textContent = `${nameOf(got)}から「${BY_ID.get(got.sealId).name}」が とどいたよ！${isNew ? ' あたらしい ともだちだね♪' : ''}`;
   if (prize) { $('tradeModal').hidden = true; showPrize(); }
 };
+
+// アプリの中のブラウザは 高さを 大きめに 伝えることがあるので、本当に 見えている 高さに 合わせる
+function fit() {
+  if (document.activeElement?.matches('input, select')) return; // キーボードが 出ている あいだは 変えない
+  document.querySelector('main').style.height = `${Math.floor(Math.min(innerHeight, (window.visualViewport?.height || innerHeight) * (window.visualViewport?.scale || 1)))}px`;
+}
+addEventListener('resize', fit);
+window.visualViewport?.addEventListener('resize', fit);
+fit();
 
 const FRIENDS = [buddy(shellHat), chick(false), seal(false), cat(false), hog(false)];
 let friend = 0;
