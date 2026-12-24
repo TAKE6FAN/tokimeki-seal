@@ -13,29 +13,33 @@ const PETS = ['りす', 'パンダ', 'うさぎ', 'くま', 'ねこ', 'ぴよ', 
 const rand = n => crypto.getRandomValues(new Uint32Array(1))[0] % n;
 const randomText = n => Array.from({ length: n }, () => rand(36).toString(36)).join('');
 const word = v => (Number.isInteger(v) && v >= 0 && v < 8 ? v : 0);
-const nameOf = p => `${COLORS[p.a]}${PETS[p.b]}ちゃん`;
+// じぶんで 書く なまえ（8もじまで）。見えない文字や 改行は のぞく
+const cleanNick = v => Array.from((typeof v === 'string' ? v : '').normalize('NFC').replace(/[\p{C}\p{Z}]+/gu, ' ').trim()).slice(0, 8).join('').trim();
+const nameOf = p => p.nick || `${COLORS[p.a]}${PETS[p.b]}ちゃん`; // 名前を 書く前の 版の人は 2つの言葉の 名前
 
-/* ---- こうかんコード（名前は えらぶだけ。じゆうな文は 入れられない） ---- */
+/* ---- こうかんコード（名前も コードの中に 入れて とどける） ---- */
+const toHex = text => Array.from({ length: text.length }, (_, i) => text.charCodeAt(i).toString(16).padStart(4, '0')).join('');
+const fromHex = hex => String.fromCharCode(...(hex.match(/.{4}/g) || []).map(h => parseInt(h, 16)));
 const checksum = text => {
   let h = 2166136261;
   for (const c of text) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0;
   return h.toString(36).padStart(4, '0').slice(-4);
 };
 const makeCode = (me, sealId) => {
-  const body = `tk-${me.a}${me.b}-${me.id}-${sealId}-${randomText(4)}`;
+  const body = `tk-${me.a}${me.b}-${me.id}-${sealId}-${randomText(4)}${me.nick ? `-n${toHex(me.nick)}` : ''}`;
   return `${body}-${checksum(body)}`;
 };
 const GOAL = 10, TRADE_POINTS = 3; // 10まいで プリズム1まい。こうかんで かぞえるのは 1日3まいまで
 function parseCode(text) {
-  const m = String(text).toLowerCase().match(/(tk-([0-7])([0-7])-([a-z0-9]{6})-([a-z0-9_]{1,12})-[a-z0-9]{4})-([a-z0-9]{4})/);
-  if (!m || checksum(m[1]) !== m[6] || !BY_ID.has(m[5])) return null;
-  return { code: m[0], a: Number(m[2]), b: Number(m[3]), from: m[4], sealId: m[5] };
+  const m = String(text).toLowerCase().match(/(tk-([0-7])([0-7])-([a-z0-9]{6})-([a-z0-9_]{1,12})-[a-z0-9]{4}(?:-n((?:[0-9a-f]{4}){1,16}))?)-([a-z0-9]{4})/);
+  if (!m || checksum(m[1]) !== m[7] || !BY_ID.has(m[5])) return null;
+  return { code: m[0], a: Number(m[2]), b: Number(m[3]), from: m[4], sealId: m[5], nick: cleanNick(fromHex(m[6] || '')) };
 }
 function load() {
   const fresh = {
     v: 5, own: { egg: 1, chick: 1, cat: 1, seal: 1, hog: 1, santa: 1, tree: 1, heart: 2, star: 2 },
     pages: PAGE_NAMES.map(() => []), last: '', seen: [],
-    me: { a: rand(8), b: rand(8), id: randomText(6) }, friends: {}, used: [], sent: [], point: 0, bonus: { day: '', n: 0 },
+    me: { a: rand(8), b: rand(8), id: randomText(6), nick: '' }, friends: {}, used: [], sent: [], point: 0, bonus: { day: '', n: 0 },
   };
   for (const id of [...NEW_IN_V2, ...NEW_IN_V3, ...NEW_IN_V4, ...NEW_IN_V5]) fresh.own[id] = 1;
   try {
@@ -50,10 +54,10 @@ function load() {
     for (const id of gifts) own[id] = (own[id] || 0) + 1;
     const pages = PAGE_NAMES.map((_, i) => (d.pages[i] || []).filter(p => BY_ID.has(p.id)).slice(0, 200)
       .map(p => ({ id: p.id, x: clamp(p.x), y: clamp(p.y) })));
-    const me = d.me && /^[a-z0-9]{6}$/.test(d.me.id) ? { a: word(d.me.a), b: word(d.me.b), id: d.me.id } : fresh.me;
+    const me = d.me && /^[a-z0-9]{6}$/.test(d.me.id) ? { a: word(d.me.a), b: word(d.me.b), id: d.me.id, nick: cleanNick(d.me.nick) } : fresh.me;
     const friends = {};
     for (const [id, f] of Object.entries(d.friends || {}).slice(0, 200)) {
-      if (/^[a-z0-9]{6}$/.test(id)) friends[id] = { a: word(f.a), b: word(f.b), n: Math.min(999, Math.floor(Number(f.n)) || 1) };
+      if (/^[a-z0-9]{6}$/.test(id)) friends[id] = { a: word(f.a), b: word(f.b), nick: cleanNick(f.nick), n: Math.min(999, Math.floor(Number(f.n)) || 1) };
     }
     const strings = v => (Array.isArray(v) ? v.filter(x => typeof x === 'string') : []);
     return { v: 5, own, pages, last: String(d.last), seen: strings(d.seen).filter(id => BY_ID.has(id)), me, friends,
@@ -84,7 +88,7 @@ function stick(s) {
   if (--state.own[s.id] <= 0) delete state.own[s.id];
   save(); renderPage(); renderTray();
   puni(pageEl.lastElementChild); boing();
-  say('ぺたっ！指で すきな場所に うごかしてね♡');
+  say('ぺたっ！ 指で うごかしてね♡');
 }
 
 function say(text) { $('talk').textContent = text; }
@@ -131,11 +135,13 @@ function renderTray() {
   tray.scrollLeft = left;
   const seen = new Set([...state.seen, ...Object.keys(state.own), ...state.pages.flat().map(p => p.id)]);
   if (seen.size !== state.seen.length) { state.seen = [...seen]; save(); }
-  $('count').textContent = `あつめた ${seen.size}/${SEALS.length} 🎁あと${GOAL - state.point}`;
+  $('count').textContent = `あつめた ${seen.size}/${SEALS.length}`;
+  $('goal').textContent = `🌈プリズムまで あと${GOAL - state.point}まい`;
   const done = state.last === today();
   $('gacha').disabled = done;
   $('gacha').textContent = done ? 'また あした♪' : 'たまごをわる';
 }
+$('goal').onclick = () => say(`あと${GOAL - state.point}まい もらうと、キラキラの プリズムシールが 出るよ！ たまごか こうかんで もらってね`);
 function setPeel(on) {
   peeling = on;
   $('peel').setAttribute('aria-pressed', on);
@@ -246,11 +252,8 @@ document.querySelectorAll('#filters button').forEach(b => b.onclick = () => {
 
 /* ---- こうかん ---- */
 const option = (value, text) => Object.assign(document.createElement('option'), { value, textContent: text });
-$('myColor').replaceChildren(...COLORS.map((c, i) => option(i, c)));
-$('myPet').replaceChildren(...PETS.map((c, i) => option(i, c)));
 function renderTrade() {
-  $('myColor').value = state.me.a;
-  $('myPet').value = state.me.b;
+  $('nick').value = state.me.nick;
   const mine = SEALS.filter(s => state.own[s.id]);
   $('give').replaceChildren(...mine.map(s => option(s.id, `${s.name}（${state.own[s.id]}まい）`)));
   $('make').disabled = !mine.length;
@@ -267,12 +270,12 @@ function renderTrade() {
     return li;
   }));
 }
-const setName = () => { state.me.a = Number($('myColor').value); state.me.b = Number($('myPet').value); save(); };
-$('myColor').onchange = setName;
-$('myPet').onchange = setName;
+$('nick').oninput = () => { state.me.nick = cleanNick($('nick').value); save(); };
+$('nick').onchange = () => { $('nick').value = state.me.nick; };
 $('trade').onclick = () => { $('code').value = ''; $('input').value = ''; $('tradeMsg').textContent = ''; renderTrade(); $('tradeModal').hidden = false; };
 $('tradeClose').onclick = () => { $('tradeModal').hidden = true; };
 $('make').onclick = () => {
+  if (!state.me.nick) { $('tradeMsg').textContent = 'さきに「わたしの なまえ」を かいてね'; $('nick').focus(); return; }
   const s = BY_ID.get($('give').value);
   if (!s || !state.own[s.id] || !confirm(`「${s.name}」を 1まい あげる？（じぶんの シールは 1まい へるよ）`)) return;
   const code = makeCode(state.me, s.id);
@@ -285,10 +288,15 @@ $('make').onclick = () => {
 $('copy').onclick = async () => {
   const code = $('code').value;
   if (!code) return;
-  try {
-    if (navigator.share) await navigator.share({ text: code });
-    else { await navigator.clipboard.writeText(code); $('tradeMsg').textContent = 'コピーしたよ'; }
-  } catch { $('code').select(); $('tradeMsg').textContent = 'コードを 長おしして コピーしてね'; }
+  const done = 'コピーしたよ！ LINEなどに はりつけて おくってね';
+  if (navigator.share) {
+    try { await navigator.share({ text: code }); return; } catch (e) { if (e.name === 'AbortError') return; } // とじただけ
+  }
+  try { await navigator.clipboard.writeText(code); $('tradeMsg').textContent = done; return; } catch { /* つぎの 方法へ */ }
+  $('code').focus(); $('code').setSelectionRange(0, code.length);
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch { /* 長おしを おねがいする */ }
+  $('tradeMsg').textContent = ok ? done : 'コードを 長おしして コピーしてね';
 };
 $('take').onclick = () => {
   const got = parseCode($('input').value);
@@ -298,7 +306,7 @@ $('take').onclick = () => {
   state.own[got.sealId] = Math.min(999, (state.own[got.sealId] || 0) + 1);
   state.used = [...state.used, got.code].slice(-500);
   const isNew = !state.friends[got.from];
-  state.friends[got.from] = { a: got.a, b: got.b, n: (state.friends[got.from]?.n || 0) + 1 };
+  state.friends[got.from] = { a: got.a, b: got.b, nick: got.nick, n: (state.friends[got.from]?.n || 0) + 1 };
   addPoint(true);
   save(); renderTray(); renderTrade();
   $('input').value = '';
@@ -307,7 +315,7 @@ $('take').onclick = () => {
 };
 
 /* ---- おんがく（4 Music Box Tracks より「cute tune」 作曲 Aureolus_Omicron・CC0） ---- */
-const BGM_URL = 'bgm.mp3?v=3.41';
+const BGM_URL = 'bgm.mp3?v=3.50';
 const BGM_PAD = .5, BGM_LEN = 6048006 / 44100; // 前後の のりしろを のぞいた まん中だけを くり返す
 let audio = null, bgm = null, gain = null, musicOn = false, volume = 50;
 try {

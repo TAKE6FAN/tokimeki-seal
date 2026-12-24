@@ -71,8 +71,8 @@ def main():
         p.click('#filters button[data-cat=animal]'); p.evaluate(MARK, [['#filters button[data-cat=animal]', '1'], ['#tray', '2']]); shot(p, 'filter'); p.evaluate(MARK, [])
         p.click('#filters button[data-cat=all]')
         # こうかん: A が作って B が受け取る
-        p.click('#trade'); p.select_option('#myColor', '1'); p.select_option('#myPet', '1'); p.select_option('#give', 'heart')
-        p.evaluate(MARK, [['#myColor', '1'], ['#myPet', ''], ['#give', '2'], ['#make', '3', 'r']]); card(p, 'give1'); p.evaluate(MARK, [])
+        p.click('#trade'); p.fill('#nick', 'みかん'); p.select_option('#give', 'heart')
+        p.evaluate(MARK, [['#nick', '1'], ['#give', '2'], ['#make', '3', 'r']]); card(p, 'give1'); p.evaluate(MARK, [])
         p.click('#make'); code = p.input_value('#code'); assert code
         p.evaluate(MARK, [['#code', ''], ['#copy', '4', 'r']]); card(p, 'give2')
         p.evaluate(MARK, []); p.click('#tradeModal summary'); p.evaluate(MARK, [['#tradeModal details', '1']]); card(p, 'sent')
@@ -100,7 +100,7 @@ def main():
             p.locator('#g').screenshot(path=str(OUT / f'zukan_{name}.png'))
         p = new()
         old = "const s = JSON.parse(localStorage.getItem('tokimeki-seal-v1')); Object.assign(s, X); localStorage.setItem('tokimeki-seal-v1', JSON.stringify(s))"
-        p.evaluate(old.replace('X', '{point: 7}')); p.reload(); p.evaluate(MARK, [['#count', '1']]); shot(p, 'point')
+        p.evaluate(old.replace('X', '{point: 7}')); p.reload(); p.evaluate(MARK, [['#goal', '1']]); shot(p, 'point')
         p.evaluate(old.replace('X', "{point: 9, seen: SEALS.filter(s => s.rare === 3 && s.id !== 'pr_cat').map(s => s.id)}")); p.reload()
         p.click('#gacha'); p.wait_for_timeout(1500); p.click('#close'); p.wait_for_timeout(1500); shot(p, 'prize'); p.click('#close')
         # こうかんの流れ図

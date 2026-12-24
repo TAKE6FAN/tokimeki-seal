@@ -21,7 +21,7 @@ with sync_playwright() as pw:
     for _ in range(2):  # 2回開いても増えない
         p.reload(); s = json.loads(p.evaluate("localStorage.getItem('tokimeki-seal-v1')"))
         assert s['own'] == {'cat': 1, 'heart': 1, 'santa_san': 1, 'reindeer': 1, **{k: 1 for k in ('hero_star', 'hero_knight', 'hero_ninja', 'hero_robo', 'hero_dragon', 'kai_gao', 'kai_gotsu', 'kai_biri', 'kai_nyoro', 'kai_gyoro', 'sori')}}, s['own']
-        assert [len(x) for x in s['pages']] == [1, 0, 2, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0] and s['friends'] == OLD['friends'] and s['me'] == OLD['me']
+        assert [len(x) for x in s['pages']] == [1, 0, 2, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0] and s['friends'] == {'zzzzzz': {**OLD['friends']['zzzzzz'], 'nick': ''}} and s['me'] == {**OLD['me'], 'nick': ''}
     p.click('#tabs button:text("もり")'); assert p.locator('#page .seal').count() == 1 and 'p5' in p.get_attribute('#page', 'class')
     p.click('#tabs button:text("しばふ")'); assert p.locator('#page .seal').count() == 1 and 'p8' in p.get_attribute('#page', 'class')
     print('前の記録: 合格'); b.close()

@@ -12,7 +12,7 @@
 <title>ときめきシール帳</title>
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" href="icon.png">
-<link rel="stylesheet" href="style.css?v=3.41">
+<link rel="stylesheet" href="style.css?v=3.50">
 </head>
 <body>
 <main>
@@ -39,7 +39,7 @@
   </div>
 
   <section>
-    <h2>下のシールを タッチ！ <small id="count"></small></h2>
+    <h2><span id="count"></span><button type="button" id="goal"></button></h2>
     <div id="filters">
       <button type="button" data-cat="all" aria-pressed="true">ぜんぶ</button>
       <button type="button" data-cat="friend" aria-pressed="false">なかま</button>
@@ -64,21 +64,23 @@
 <div id="tradeModal" class="overlay" hidden>
   <div class="card wide" role="dialog" aria-modal="true" aria-label="シールこうかん">
     <h2>シールこうかん</h2>
-    <p>わたしの なまえ： <select id="myColor" aria-label="なまえ1"></select><select id="myPet" aria-label="なまえ2"></select>ちゃん</p>
+    <h3><label for="nick">わたしの なまえ</label></h3>
+    <div class="row"><input id="nick" autocomplete="off" maxlength="16" placeholder="ニックネームを かいてね"></div>
+    <p class="hint">シールと いっしょに ともだちに とどくよ（8もじまで）</p>
     <h3>あげる</h3>
     <div class="row"><select id="give" aria-label="あげるシール"></select><button type="button" id="make">コードをつくる</button></div>
     <div class="row"><input id="code" readonly aria-label="つくったコード"><button type="button" id="copy">おくる</button></div>
     <h3>もらう</h3>
-    <div class="row"><input id="input" autocomplete="off" autocapitalize="off" maxlength="120" placeholder="コードを はりつけてね" aria-label="もらったコード"><button type="button" id="take">うけとる</button></div>
+    <div class="row"><input id="input" autocomplete="off" autocapitalize="off" maxlength="300" placeholder="コードを はりつけてね" aria-label="もらったコード"><button type="button" id="take">うけとる</button></div>
     <p id="tradeMsg" role="status"></p>
     <h3 id="friendCount">ともだち</h3>
     <ul id="friends"></ul>
     <details><summary>さいきん つくったコード</summary><ul id="sent"></ul></details>
-    <p class="safe">コードは、会ったことがある 友だちとだけ こうかんしてね。なまえや 学校は 教えないでね。</p>
+    <p class="safe">コードは、会ったことがある 友だちとだけ こうかんしてね。フルネームや 学校は 書かないでね。</p>
     <button type="button" id="tradeClose">とじる</button>
   </div>
 </div>
-<script src="art.js?v=3.41"></script>
-<script src="app.js?v=3.41"></script>
+<script src="art.js?v=3.50"></script>
+<script src="app.js?v=3.50"></script>
 </body>
 </html>
