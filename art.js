@@ -1,0 +1,170 @@
+'use strict';
+/* ---- 絵（すべてオリジナルのSVG） ---- */
+const LINE = '#8a6079';
+const svg = body => `<svg viewBox="0 0 100 100" aria-hidden="true">${body}</svg>`;
+// 白いふち + 本体 + つや で、ぷっくりシール風にする
+const puffy = (d, fill, extra = '') =>
+  `<path d="${d}" fill="#fff" stroke="#fff" stroke-width="12" stroke-linejoin="round"/>` +
+  `<path d="${d}" fill="${fill}" stroke="${LINE}" stroke-width="2.5" stroke-linejoin="round"/>${extra}` +
+  `<ellipse cx="34" cy="36" rx="7" ry="4" fill="#fff" opacity=".75" transform="rotate(-35 34 36)"/>`;
+const face = (y = 60, sleepy = false) =>
+  (sleepy
+    ? `<path d="M34 ${y}q5 4 10 0M56 ${y}q5 4 10 0" fill="none" stroke="${LINE}" stroke-width="3" stroke-linecap="round"/>`
+    : `<circle cx="39" cy="${y}" r="4" fill="${LINE}"/><circle cx="61" cy="${y}" r="4" fill="${LINE}"/>` +
+      `<circle cx="40.5" cy="${y - 1.5}" r="1.4" fill="#fff"/><circle cx="62.5" cy="${y - 1.5}" r="1.4" fill="#fff"/>`) +
+  `<path d="M45 ${y + 6}q2.500 4 5 0q2.500 4 5 0" fill="none" stroke="${LINE}" stroke-width="2.2" stroke-linecap="round"/>` +
+  `<ellipse cx="29" cy="${y + 7}" rx="6" ry="3.500" fill="#ff9fbd" opacity=".75"/><ellipse cx="71" cy="${y + 7}" rx="6" ry="3.500" fill="#ff9fbd" opacity=".75"/>`;
+
+// オリジナルキャラ「ぽわたま」: くもみたいな体に、たまごのから
+const BODY = 'M50 26c14 0 22 7 25 16c10 2 14 11 11 19c6 8 2 19-8 21c-4 8-18 10-28 8c-10 2-24 0-28-8c-10-2-14-13-8-21c-3-8 1-17 11-19c3-9 11-16 25-16z';
+const SHELL = 'M31 31c2-16 11-23 19-23s17 7 19 23l-7-5l-6 7l-6-7l-6 7l-6-7z';
+const buddy = (hat, color = '#fffdf3', sleepy = false) => svg(puffy(BODY, color, face(58, sleepy)) + hat);
+const shellHat = `<path d="${SHELL}" fill="#fff0b8" stroke="${LINE}" stroke-width="2.5" stroke-linejoin="round"/>`;
+const santaHat = `<path d="M30 32q6-26 34-22q12 3 14 18q-8-10-14-7l5 11z" fill="#ff8fa8" stroke="${LINE}" stroke-width="2.5" stroke-linejoin="round"/><rect x="27" y="28" width="46" height="10" rx="5" fill="#fff" stroke="${LINE}" stroke-width="2.5"/><circle cx="79" cy="30" r="6" fill="#fff" stroke="${LINE}" stroke-width="2.5"/>`;
+const berryHat = `<path d="M32 27q0-14 18-14t18 14q-5 9-18 9t-18-9z" fill="#ff8fa8" stroke="${LINE}" stroke-width="2.5"/><path d="M40 14l10 5l10-5l-5-6l-5 4l-5-4z" fill="#a9dc9a" stroke="${LINE}" stroke-width="2"/><g fill="#fff"><circle cx="42" cy="24" r="1.8"/><circle cx="52" cy="29" r="1.8"/><circle cx="60" cy="23" r="1.8"/></g>`;
+const sprout = `<path d="M50 26v-9" stroke="${LINE}" stroke-width="3"/><path d="M50 18q-15 1-16-12q15-2 16 12q1-14 16-12q-1 13-16 12z" fill="#b8e6a3" stroke="${LINE}" stroke-width="2.5"/>`;
+
+const PA = (d, fill) => `<path d="${d}" fill="${fill}" stroke="${LINE}" stroke-width="2.5" stroke-linejoin="round"/>`;
+const chick = sleepy => svg(puffy('M50 20c24 0 36 20 36 40s-12 30-36 30s-36-10-36-30s12-40 36-40z', '#ffe98f',
+  PA('M28 30q0-16 22-16t22 16q-5 8-9 1q-6 12-13 1q-6 9-12 0q-5 6-10-2z', '#d99a6c') + face(57, sleepy)));
+const cat = sleepy => svg(puffy('M22 16l18 14q10-4 20 0l18-14l4 30c8 14 8 32-8 40c-12 7-36 7-48 0c-16-8-16-26-8-40z', '#e4d6fb',
+  face(58, sleepy) + PA('M50 29l4 8l9 1l-7 6l2 9l-8-5l-8 5l2-9l-7-6l9-1z', '#ffe58a')));
+const seal = sleepy => svg(puffy('M50 10C62 28 86 44 86 62c0 20-16 28-36 28S14 82 14 62c0-18 24-34 36-52z', '#d5effc',
+  face(58, sleepy) + `<path d="M20 66l-9 2M20 72l-8 6M80 66l9 2M80 72l8 6" stroke="${LINE}" stroke-width="2" stroke-linecap="round"/>` +
+  PA('M32 84q-12 12-22 4q10-2 12-12zM68 84q12 12 22 4q-10-2-12-12z', '#d5effc')));
+const hog = sleepy => svg(puffy('M50 12l10 10l14-4l2 14l14 6l-7 13l9 12l-13 7v16l-15-2l-14 8l-14-8l-15 2V68L8 61l9-12l-7-13l14-6l2-14l14 4z', '#ff9db4',
+  PA('M50 36c18 0 30 14 30 28s-12 22-30 22s-30-8-30-22s12-28 30-28z', '#fff1e4') + face(60, sleepy) + PA('M50 26l-10-6l7-2l3-8l3 8l7 2z', '#a9dc9a')));
+const HEART = 'M50 85C22 66 12 50 14 37c2-16 24-22 36-4c12-18 34-12 36 4c2 13-8 29-36 48z';
+const STAR = 'M50 12l11 23l26 4l-19 18l5 26l-23-13l-23 13l5-26l-19-18l26-4z';
+const EGG = 'M50 10c20 0 34 30 34 50c0 18-15 29-34 29S16 78 16 60c0-20 14-50 34-50z';
+const R = 1; // キラキラ（レア） 2 は ちょうレア
+const SEALS = [
+  ['egg',   'から ぼうしの ぽわたま', buddy(shellHat)],
+  ['sprout','め が でた ぽわたま',   buddy(sprout)],
+  ['berry', 'いちご ぽわたま',       buddy(berryHat, '#ffe1ea')],
+  ['sleep', 'ねむねむ ぽわたま',     buddy(shellHat, '#e3f3ff', true)],
+  ['santa', 'サンタ ぽわたま',       buddy(santaHat), R],
+  ['chick', 'ぷりんぴよ',           chick(false)],
+  ['chick2','ねむねむ ぷりんぴよ',   chick(true)],
+  ['cat',   'ほしにゃん',           cat(false)],
+  ['cat2',  'ねむねむ ほしにゃん',   cat(true)],
+  ['seal',  'しずくん',             seal(false)],
+  ['seal2', 'ねむねむ しずくん',     seal(true)],
+  ['hog',   'いちごはり',           hog(false)],
+  ['hog2',  'ねむねむ いちごはり',   hog(true)],
+  ['heart', 'ぷくぷくハート',        svg(puffy(HEART, '#ff9fc4'))],
+  ['star',  'おほしさま',            svg(puffy(STAR, '#ffe58a', face(52)))],
+  ['ribbon','りぼん',                svg(puffy('M50 44C36 26 14 22 13 40s6 30 37 16c31 14 38 2 37-16S64 26 50 44zM46 56L32 84l13-4l7 9l5-31z', '#c9b3f5', '<circle cx="50" cy="50" r="9" fill="#e2d4ff" stroke="#8a6079" stroke-width="2.5"/>'))],
+  ['cloud', 'ふわふわぐも',          svg(puffy('M26 74c-20 0-20-28 1-29c1-22 33-27 42-7c23-5 30 36 3 36z', '#e3f3ff', face(56)))],
+  ['moon',  'おつきさま',            svg(puffy('M62 12C36 14 18 32 18 52s18 36 40 36c14 0 24-7 29-17c-27 7-47-9-47-29c0-14 8-24 22-30z', '#fff0a8'))],
+  ['berry2','いちご',                svg(puffy('M50 88C26 76 12 54 18 40s22-14 32-8c10-6 26-6 32 8s-8 36-32 48z', '#ff8fa8', face(55) + '<path d="M50 33l-18-9l13-2l5-12l5 12l13 2z" fill="#a9dc9a" stroke="#8a6079" stroke-width="2.5"/>'))],
+  ['pudding','プリン',               svg(puffy('M30 30h40l12 50q-32 14-64 0z', '#ffe59a', '<path d="M30 30h40l4 16q-6 8-10 0q-6 12-13 0q-5 7-11 0q-8 9-14 0z" fill="#d99a6c" stroke="#8a6079" stroke-width="2.5"/>' + face(64)))],
+  ['donut', 'ドーナツ',              svg(puffy('M50 14a36 36 0 1 1-.1 0z', '#f6cf9b', '<circle cx="50" cy="50" r="28" fill="#ffb3d1"/><circle cx="50" cy="50" r="11" fill="#fff" stroke="#8a6079" stroke-width="2.5"/><path d="M34 40l5 3M62 31l3 5M70 55l-6 2M40 69l5-3M60 68l2 4" stroke="#fff" stroke-width="4" stroke-linecap="round"/>'))],
+  ['soft',  'ソフトクリーム',        svg(puffy('M50 8c4 12 20 12 18 25c14 4 14 22 0 25L50 92L32 58c-14-3-14-21 0-25c0-12 16-12 18-25z', '#fff6fb', '<path d="M32 58h36L50 92z" fill="#f3c98b" stroke="#8a6079" stroke-width="2.5"/>' + face(42)))],
+  ['candy', 'キャンディ',            svg(puffy('M32 50c0-24 36-24 36 0l20-15v30L68 50c0 24-36 24-36 0L12 65V35z', '#a8e6dc', '<path d="M41 36q14 12 6 29M54 34q13 13 6 28" fill="none" stroke="#fff" stroke-width="5"/>'))],
+  ['flower','おはな',                svg(puffy('M50 14c12 0 16 10 14 17c10-7 26 3 21 16c-3 8-10 9-14 9c9 7 9 24-4 28c-9 2-15-4-17-10c-2 6-8 12-17 10c-13-4-13-21-4-28c-4 0-11-1-14-9c-5-13 11-23 21-16c-2-7 2-17 14-17z', '#ffc2d9', '<circle cx="50" cy="52" r="17" fill="#fff0a8" stroke="#8a6079" stroke-width="2.5"/>'))],
+  ['rainbow','にじ',                 svg(puffy('M10 74a40 40 0 0 1 80 0H70a20 20 0 0 0-40 0z', '#ffb3c6', '<path d="M17 74a33 33 0 0 1 66 0" fill="none" stroke="#fff0a8" stroke-width="7"/><path d="M24 74a26 26 0 0 1 52 0" fill="none" stroke="#b5e3f7" stroke-width="7"/>')), R],
+  ['tree',  'クリスマスツリー',      svg(puffy('M50 10l22 28H62l20 26H66l18 18H16l18-18H18l20-26H28z', '#a9dcb0', '<rect x="43" y="82" width="14" height="10" fill="#d9a47a" stroke="#8a6079" stroke-width="2.5"/><g fill="#ff8fa8"><circle cx="45" cy="34" r="4"/><circle cx="60" cy="56" r="4"/><circle cx="38" cy="72" r="4"/></g><circle cx="50" cy="11" r="6" fill="#ffe58a" stroke="#8a6079" stroke-width="2"/>'))],
+  ['snow',  'ゆきだるま',            svg(puffy('M50 12c24 0 26 28 14 36c24 12 18 42-14 42s-38-30-14-42c-12-8-10-36 14-36z', '#fbfdff', face(30) + '<path d="M34 47q16 9 32 0l2 9q-18 9-36 0z" fill="#ff8fa8" stroke="#8a6079" stroke-width="2.5"/><g fill="#8a6079"><circle cx="50" cy="66" r="3"/><circle cx="50" cy="77" r="3"/></g>'))],
+  ['gift',  'プレゼント',            svg(puffy('M18 36h64v16h-5v34H23V52h-5z', '#bfe6f7', '<path d="M44 36h12v50H44z" fill="#ff9fc4"/><path d="M50 36C28 34 30 14 50 34C70 14 72 34 50 36z" fill="#ff9fc4" stroke="#8a6079" stroke-width="2.5"/>'))],
+  ['gold',  'きらきら ぽわたま',     buddy(shellHat, '#ffe9a8'), R],
+].map(([id, name, art, rare]) => ({ id, name, art, rare: rare || 0 }));
+
+/* ---- てんし・あくま ---- */
+const inner = s => s.replace(/^<svg[^>]*>|<\/svg>$/g, '');
+const mirror = s => s + `<g transform="matrix(-1 0 0 1 100 0)">${s}</g>`;
+const wing = mirror(PA('M24 46C4 24-12 44 2 56c-8 6 2 18 11 13c-1 10 12 12 17 3z', '#ffffff'));
+const halo = '<ellipse cx="50" cy="3" rx="19" ry="6" fill="none" stroke="#8a6079" stroke-width="7"/><ellipse cx="50" cy="3" rx="19" ry="6" fill="none" stroke="#ffe066" stroke-width="4"/>';
+const batWing = mirror(PA('M26 46C14 24 0 28-8 44c9-2 12 4 10 11c8-4 13 1 12 9c6-5 12-4 16 1z', '#9b79c9'));
+const horns = mirror(PA('M30 30Q14 22 20 4q6 14 22 16z', '#8a63b8'));
+const tail = '<path d="M72 80q24 12 20-14" fill="none" stroke="#8a63b8" stroke-width="4" stroke-linecap="round"/>' + PA('M92 56l8 12l-16 0z', '#8a63b8');
+const angel = base => svg(wing + inner(base) + halo);
+const devil = base => svg(batWing + tail + inner(base) + horns);
+
+SEALS.push(...[
+  ['angel1', 'てんし ぽわたま',   angel(buddy('', '#fffdf3'))],
+  ['angel2', 'てんし ぷりんぴよ', angel(chick(false))],
+  ['angel3', 'てんし しずくん',   angel(seal(true))],
+  ['devil1', 'こあくま ほしにゃん', devil(cat(false))],
+  ['devil2', 'こあくま いちごはり', devil(hog(false))],
+  ['devil3', 'こあくま ぽわたま',   devil(buddy('', '#e4d6fb'))],
+].map(([id, name, a]) => ({ id, name, art: a, rare: 0 })));
+
+/* ---- ちょうレア ---- */
+const spark = (x, y, r, c, d) => `<path class="twinkle t${d}" d="M${x} ${y - r}Q${x} ${y} ${x + r} ${y}Q${x} ${y} ${x} ${y + r}Q${x} ${y} ${x - r} ${y}Q${x} ${y} ${x} ${y - r}z" fill="${c}" stroke="#fff" stroke-width="1"/>`;
+const rays = Array.from({ length: 12 }, (_, i) =>
+  `<path d="M50 50L38 -18h24z" fill="${['#ff8fb8', '#ffb56b', '#ffe45c', '#8fe38a', '#76d6ff', '#c79bff'][i % 6]}" transform="rotate(${i * 30} 50 50)"/>`).join('');
+const crown = PA('M34 24l-3-20l12 10l7-14l7 14l12-10l-3 20z', '#ffd93b') + '<circle cx="50" cy="16" r="3.500" fill="#ff5c93"/>';
+const ultraAngel = svg(rays + mirror(PA('M28 40C6 2-22 26-4 44c-14 2-6 22 8 18c-8 12 8 20 16 10c2 10 16 8 16-2z', '#fff3ff')) +
+  inner(buddy('', '#fffdf3')) + crown + spark(6, 14, 11, '#ffe45c', 1) + spark(94, 20, 9, '#76d6ff', 2) + spark(12, 88, 8, '#ff8fb8', 3) + spark(90, 84, 11, '#c79bff', 1) + spark(74, 2, 7, '#fff', 2));
+const flame = 'M50 -10c6 18 22 14 24 2c6 12 4 20 0 24c10-2 16-8 16-16c14 20 16 42 6 62c-10 24-30 34-46 34s-36-10-46-34C-6 42-4 20 10 2c0 8 6 14 16 16c-4-4-6-12 0-24c2 12 18 16 24-4z';
+const ultraDevil = svg(PA(flame, '#5b2a86') + mirror(PA('M28 44C16 8-6 14-14 40c12-4 16 4 13 14c10-6 17 1 15 12c8-8 16-6 20 2z', '#2f1b47')) +
+  tail + puffy(BODY, '#4a3360') + mirror(PA('M30 34Q4 30 6-6q10 24 36 24z', '#e23b5a')) +
+  mirror('<path d="M30 48l18 8q-4 10-12 7q-6-2-6-15z" fill="#ff3b5c" stroke="#fff" stroke-width="1.500"/><circle cx="40" cy="57" r="2.500" fill="#2f1b47"/>') +
+  '<path d="M36 70q14 14 28 0z" fill="#fff" stroke="#e23b5a" stroke-width="2.500"/><path d="M41 72l3 7l3-5zM59 72l-3 7l-3-5z" fill="#fff" stroke="#2f1b47"/>' +
+  PA('M50 28l8 10l-8 10l-8-10z', '#ff3b5c') + spark(4, 80, 8, '#ff3b5c', 2) + spark(96, 78, 8, '#ffb000', 3));
+SEALS.push({ id: 'ur_angel', name: 'にじいろ だいてんし', art: ultraAngel, rare: 2 },
+           { id: 'ur_devil', name: 'やみの だいまおう', art: ultraDevil, rare: 2 });
+
+/* ---- もりの むらの なかま ---- */
+const HEAD = 'M50 18c22 0 36 14 36 32S72 80 50 80S14 68 14 50s14-32 36-32z';
+const shirt = c => PA('M28 74q22-10 44 0l8 22q-30 8-60 0z', c) + '<path d="M44 90q0-9 12-8q0 10-12 8z" fill="#fff" opacity=".85"/>';
+const animal = (fur, color, { back = '', mid = '', front = '', y = 52 } = {}) => svg(back + shirt(color) + puffy(HEAD, fur, mid + face(y) + front));
+const nose = (y, c = LINE) => `<ellipse cx="50" cy="${y}" rx="4.500" ry="3" fill="${c}"/>`;
+const round = (x, y, r, c) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="${LINE}" stroke-width="2.500"/>`;
+SEALS.push(...[
+  ['squirrel', 'りすの くるみ', animal('#e9a86b', '#a9dc9a', {
+    back: PA('M70 88c40 0 34-44 18-52c14-20-8-36-18-20c12 6 8 18 0 28z', '#c9824d') + mirror(PA('M22 36L20 6l24 16z', '#e9a86b')),
+    mid: '<path d="M44 20q6 16 12 0" fill="#c9824d"/>', front: nose(56) })],
+  ['panda', 'パンダの ささまる', animal('#ffffff', '#ffb3c6', {
+    back: mirror(round(23, 24, 13, '#5b4a57')),
+    front: mirror('<ellipse cx="38" cy="51" rx="10" ry="12" fill="#5b4a57" transform="rotate(35 38 51)"/><circle cx="39" cy="51" r="4.500" fill="#fff"/><circle cx="40" cy="52" r="2.500" fill="#2e222c"/>') + nose(56) })],
+  ['rabbit', 'うさぎの みみ', animal('#fff6fa', '#c9b3f5', {
+    back: mirror('<ellipse cx="34" cy="10" rx="10" ry="24" fill="#fff6fa" stroke="#8a6079" stroke-width="2.500" transform="rotate(-10 34 10)"/><ellipse cx="34" cy="10" rx="4" ry="16" fill="#ffc2d9" transform="rotate(-10 34 10)"/>'),
+    front: round(74, 28, 7, '#ff9fc4') + '<circle cx="74" cy="28" r="2.500" fill="#fff0a8"/>' })],
+  ['bear', 'くまの はちみつ', animal('#d9a877', '#ffe58a', {
+    back: mirror(round(23, 25, 12, '#d9a877') + '<circle cx="23" cy="25" r="5" fill="#f3cfa8"/>'),
+    mid: '<ellipse cx="50" cy="62" rx="15" ry="11" fill="#fbe6cd"/>', front: nose(56) })],
+  ['fox', 'きつねの こんた', animal('#ffb066', '#bfe6f7', {
+    back: mirror(PA('M18 46L14 2l34 22z', '#ffb066') + '<path d="M21 34l-2-22l17 12z" fill="#fff6e8"/>'),
+    mid: '<path d="M16 56q20 0 34 12q14-12 34-12q-6 22-34 22t-34-22z" fill="#fff6e8"/>', front: nose(56) })],
+  ['tanuki', 'たぬきの ぽんた', animal('#c8a58a', '#ffcf8f', {
+    back: mirror(round(24, 26, 11, '#a07a62')),
+    mid: mirror('<ellipse cx="37" cy="53" rx="13" ry="10" fill="#e8d3c2" transform="rotate(-20 37 53)"/>'),
+    front: nose(56) + PA('M50 26q-16-4-12-22q20 0 12 22z', '#8fd07a') })],
+  ['frog', 'かえるの けろ', animal('#b8e6a3', '#ff9fc4', {
+    back: mirror(round(30, 24, 14, '#b8e6a3')), y: 50,
+    front: mirror('<circle cx="30" cy="20" r="6" fill="#fff"/>') })],
+  ['elephant', 'ぞうの ぱお', animal('#c3d4ee', '#a9dcb0', {
+    back: mirror(PA('M26 30C-6 10-12 66 22 68z', '#c3d4ee') + '<path d="M22 36C2 26 0 56 20 60z" fill="#ffd0e3"/>'), y: 44,
+    front: PA('M43 52h14v20q0 8 9 6l1 8q-24 8-24-12z', '#c3d4ee') })],
+  ['sheep', 'ひつじの もこ', svg(shirt('#d8c6fa') + puffy(BODY, '#fffdf6') +
+    mirror(PA('M26 44q-20-4-20 10q10 8 22-2z', '#f3cfa8')) + '<ellipse cx="50" cy="57" rx="25" ry="21" fill="#ffe4cc" stroke="#8a6079" stroke-width="2.500"/>' + face(54))],
+  ['koala', 'コアラの ゆーか', animal('#c9c3d3', '#a8e6dc', {
+    back: mirror(round(19, 32, 18, '#c9c3d3') + '<circle cx="19" cy="32" r="9" fill="#fff"/>'),
+    y: 50, front: '<ellipse cx="50" cy="55" rx="7" ry="9" fill="#5b4a57"/>' })],
+].map(([id, name, a]) => ({ id, name, art: a, rare: 0 })));
+
+const ANIMALS = ['squirrel', 'panda', 'rabbit', 'bear', 'fox', 'tanuki', 'frog', 'elephant', 'sheep', 'koala'];
+const FRIEND_RE = /^(egg|sprout|berry|sleep|santa|gold|chick|cat|seal|hog)2?$/;
+for (const s of SEALS) {
+  s.cat = ANIMALS.includes(s.id) ? 'animal' : /angel/.test(s.id) ? 'angel' : /devil/.test(s.id) ? 'devil'
+    : FRIEND_RE.test(s.id) && s.id !== 'berry2' ? 'friend' : 'item';
+}
+const BY_ID = new Map(SEALS.map(s => [s.id, s]));
+
+/* ---- シートの はいけい ---- */
+const scene = body => `<svg viewBox="0 0 100 125" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${body}</svg>`;
+const puff = (x, y, s, c = '#fff') => `<g fill="${c}" transform="translate(${x} ${y}) scale(${s})"><circle cx="0" cy="0" r="8"/><circle cx="9" cy="-4" r="9"/><circle cx="19" cy="0" r="7"/><rect x="0" y="-2" width="19" height="10"/></g>`;
+const star4 = (x, y, r, c) => `<path d="M${x} ${y - r}Q${x} ${y} ${x + r} ${y}Q${x} ${y} ${x} ${y + r}Q${x} ${y} ${x - r} ${y}Q${x} ${y} ${x} ${y - r}z" fill="${c}"/>`;
+const pine = (x, y, s, c) => `<g transform="translate(${x} ${y}) scale(${s})"><rect x="-3" y="14" width="6" height="10" fill="#b98a63"/><path d="M0-22L12-2H6L16 16H-16L-6-2h-6z" fill="${c}"/></g>`;
+const bat = (x, y, s) => `<path transform="translate(${x} ${y}) scale(${s})" d="M0 0q4-6 10-4q-2 2-1 5q-3-2-5 1q-2-3-4 0q-2-3-4 0q-2-3-5-1q1-3-1-5q6-2 10 4z" fill="#a98bd6"/>`;
+const SCENES = {
+  3: scene(star4(20, 18, 6, '#ffdc6b') + star4(80, 40, 4, '#ffdc6b') + star4(45, 70, 3, '#ffdc6b') + puff(6, 30, .8) + puff(68, 16, .9) + puff(55, 60, .6) + puff(-6, 118, 2) + puff(36, 124, 2.2) + puff(78, 116, 1.8)),
+  4: scene('<path d="M76 8a14 14 0 1 0 14 20a11 11 0 1 1-14-20z" fill="#ffe58a"/>' + bat(22, 22, 1.2) + bat(52, 40, .8) + bat(84, 62, 1) + star4(12, 55, 3, '#ff8fc8') + star4(62, 14, 2.500, '#fff') + star4(38, 75, 2, '#fff') + '<path d="M0 125V104l8-12l4 10h8v-16l6-10l6 10v18l12-4l8 8l10-6h8V84l7-12l7 12v20l8-6l8 8v19z" fill="#3b2457"/>'),
+  5: scene(puff(10, 20, .7) + puff(64, 32, .9) + '<path d="M0 96q50-22 100 0v29H0z" fill="#a8d99a"/>' + pine(14, 84, 1.200, '#6fbf82') + pine(34, 92, .8, '#8fd094') + pine(84, 82, 1.300, '#6fbf82') + pine(66, 93, .7, '#8fd094') + '<path d="M0 112q50-12 100 0v13H0z" fill="#87c877"/>'),
+  6: scene('<circle cx="82" cy="14" r="8" fill="#fff0a0"/>' + puff(16, 18, .7) + '<path d="M0 50q12-7 25 0t25 0t25 0t25 0v75H0z" fill="#9fdcef"/><path d="M0 74q12-7 25 0t25 0t25 0t25 0v51H0z" fill="#7fcbe8"/><path d="M0 112q30-10 60 0t40-4v17H0z" fill="#ffe7b8"/><g fill="#ff9fc4"><path d="M20 90q8-8 16 0q-8 8-16 0l-6 6V84z"/></g><g fill="#ffd36b"><path d="M70 98q7-7 14 0q-7 7-14 0l-5 5V93z"/></g><g fill="none" stroke="#fff" stroke-width="1"><circle cx="44" cy="86" r="2.500"/><circle cx="48" cy="78" r="1.500"/><circle cx="62" cy="66" r="2"/></g>'),
+  7: scene('<circle cx="20" cy="18" r="10" fill="#ffb86b"/><path d="M0 86q30-24 62 0t38-4v43H0z" fill="#f6d38f"/><path d="M0 108q40-24 100 4v13H0z" fill="#ecbf72"/><g stroke="#77b77a" stroke-linecap="round" fill="none"><path d="M82 100V70" stroke-width="8"/><path d="M82 86H73V76M82 82h9V72" stroke-width="5"/></g>'),
+  8: scene(puff(12, 22, .8) + puff(60, 14, 1) + '<path d="M0 72q50-10 100 0v53H0z" fill="#b7e39b"/><path d="M0 94q50-8 100 0v31H0z" fill="#a3d886"/>' +
+    [[12, 86], [34, 104], [58, 84], [80, 100], [20, 116], [70, 118], [90, 80]].map(([x, y]) => `<g fill="#fff"><circle cx="${x - 2.500}" cy="${y}" r="2.500"/><circle cx="${x + 2.500}" cy="${y}" r="2.500"/><circle cx="${x}" cy="${y - 2.500}" r="2.500"/><circle cx="${x}" cy="${y + 2.500}" r="2.500"/></g><circle cx="${x}" cy="${y}" r="1.800" fill="#ffd84d"/>`).join('')),
+};
