@@ -13,8 +13,8 @@ MARK = """list => { document.querySelectorAll('.mk').forEach(e => e.remove());
     f.style.cssText = `position:fixed;left:${left-3}px;top:${r.top-3}px;width:${right-left+6}px;height:${r.height+6}px;border:3px solid #d6001c;border-radius:12px;z-index:98;pointer-events:none`;
     document.body.append(f); if (!n) continue;
     const b = document.createElement('div'); b.className = 'mk'; b.textContent = n;
-    const x = side === 'r' ? right - 14 : left - 14;
-    b.style.cssText = `position:fixed;left:${Math.max(1,x)}px;top:${r.top-19}px;width:24px;height:24px;line-height:24px;border-radius:50%;background:#d6001c;color:#fff;font:bold 15px/24px sans-serif;text-align:center;z-index:99;pointer-events:none`;
+    const high = r.top < 20, x = high ? left - 29 : side === 'r' ? right - 14 : left - 14; // 画面の いちばん上なら 左よこに 置く
+    b.style.cssText = `position:fixed;left:${Math.max(1,x)}px;top:${high ? r.top : r.top-19}px;width:24px;height:24px;line-height:24px;border-radius:50%;background:#d6001c;color:#fff;font:bold 15px/24px sans-serif;text-align:center;z-index:99;pointer-events:none`;
     document.body.append(b); } }"""
 
 
@@ -51,7 +51,8 @@ def main():
         shot(p, 'decorated')
         # 画面の見かた
         p = new()
-        p.evaluate(MARK, [['#tabs', '1'], ['#page', '2'], ['#gacha', '3'], ['#peel', '4'], ['#trade', '5', 'r'], ['#filters', '6'], ['#tray', '7']]); shot(p, 'screen')
+        p.evaluate(MARK, [['#tabs', '1'], ['#page', '2'], ['#gacha', '3'], ['#peel', '4'], ['#trade', '5', 'r'], ['#filters', '6'], ['#tray', '7'], ['#music', '8']]); shot(p, 'screen'); p.evaluate(MARK, [])
+        p.click('#music'); p.evaluate(MARK, [['#music', '1'], ['#musicSw', '2'], ['#volume', '3'], ['#boingSw', '4']]); shot(p, 'sound'); p.evaluate(MARK, []); p.click('#music')
         # 貼る → 動かす → はがす
         p.evaluate(MARK, [[item('ほしにゃん'), '1']]); shot(p, 'stick1')
         p.evaluate(MARK, []); p.click(item('ほしにゃん')); p.evaluate(MARK, [['#page .seal', '2']]); shot(p, 'stick2')
