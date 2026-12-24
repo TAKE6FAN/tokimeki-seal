@@ -79,16 +79,16 @@ def main():
         q.evaluate(MARK, []); q.click('#take'); q.evaluate(MARK, [['#tradeMsg', '3'], ['#friends', '4']]); card(q, 'take2'); print(q.inner_text('#tradeMsg'))
         # シート
         p = new()
-        for i in range(13):
+        for i in range(15):
             p.click(f'#tabs button[data-page="{i}"]'); p.locator('#page').screenshot(path=str(OUT / f'sheet{i + 1}.png'))
         # ずかん
         p = new(700, 400, False)
-        for cat in ('friend', 'animal', 'angeldevil', 'item', 'ultra'):
+        for cat in ('friend', 'animal', 'angeldevil', 'item', 'hero', 'ultra'):
             n = p.evaluate("""cat => { const s = SEALS.filter(s => cat === 'ultra' ? s.rare === 2 : s.rare < 2 && cat.includes(s.cat));
               document.body.style.cssText = 'background:#fff;height:auto'; document.body.innerHTML = '<div id="g"></div>'; const g = document.getElementById('g');
-              g.style.cssText = `display:grid;grid-template-columns:repeat(${cat === 'ultra' ? 2 : 5},1fr);gap:14px 8px;padding:20px 12px;background:#fff`;
+              g.style.cssText = `display:grid;grid-template-columns:repeat(${cat === 'ultra' ? 4 : 5},1fr);gap:14px 8px;padding:20px 12px;background:#fff`;
               for (const x of s) { const d = document.createElement('div'); d.style.cssText = 'text-align:center;font:bold 14px/1.35 "BIZ UDPGothic",Meiryo,sans-serif;color:#4a3348';
-                d.innerHTML = `<div style="width:${cat === 'ultra' ? 130 : 84}px;margin:14px auto ${cat === 'ultra' ? 40 : 12}px">${x.art}</div>`; d.append(x.name + (x.rare === 1 ? ' ★' : '')); g.append(d); } return s.length }""", cat)
+                d.innerHTML = `<div style="width:${cat === 'ultra' ? 100 : 84}px;margin:14px auto ${cat === 'ultra' ? 40 : 12}px">${x.art}</div>`; d.append(x.name + (x.rare === 1 ? ' ★' : '')); g.append(d); } return s.length }""", cat)
             p.locator('#g').screenshot(path=str(OUT / f'zukan_{cat}.png')); print(cat, n)
         # プリズム
         for name, ids in (('prism', "s.rare === 3"),):
