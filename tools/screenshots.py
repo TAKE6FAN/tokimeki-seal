@@ -70,6 +70,9 @@ def main():
         # なかま分け
         p.click('#filters button[data-cat=animal]'); p.evaluate(MARK, [['#filters button[data-cat=animal]', '1'], ['#tray', '2']]); shot(p, 'filter'); p.evaluate(MARK, [])
         p.click('#filters button[data-cat=all]')
+        # うすい色で 残る シール
+        a = new(); a.click('#tabs button[data-page="13"]'); a.click(item('サンタさん')); a.click('#trade'); a.fill('#nick', 'みかん'); a.select_option('#give', 'santa'); a.click('#make'); a.click('#tradeClose')
+        a.click('#filters button[data-cat=friend]'); a.evaluate("document.querySelector('#tray [aria-label^=\"サンタさん\"]').scrollIntoView({ inline: 'end' })"); a.evaluate(MARK, [['#tray', '1']]); shot(a, 'away')
         # こうかん: A が作って B が受け取る
         p.click('#trade'); p.fill('#nick', 'みかん'); p.select_option('#give', 'heart')
         p.evaluate(MARK, [['#nick', '1'], ['#give', '2'], ['#make', '3', 'r']]); card(p, 'give1'); p.evaluate(MARK, [])

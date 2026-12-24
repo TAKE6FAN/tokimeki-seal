@@ -111,17 +111,29 @@ function renderPage() {
   }));
   document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-current', Number(b.dataset.page) === current));
 }
+// 手元に ないシール: 貼ってあるシートの番号。どこにも なければ -1（プレゼントした）。いま 開いているシートを 先に見る
+const whereIs = id => (state.pages[current].some(p => p.id === id) ? current : state.pages.findIndex(list => list.some(p => p.id === id)));
+function findSeal(s) {
+  const i = whereIs(s.id);
+  if (i < 0) return say(`「${s.name}」は プレゼントしたよ🎁 たまごか こうかんで また 会えるかも`);
+  current = i; renderPage(); renderTray();
+  state.pages[i].forEach((p, k) => { if (p.id === s.id) puni(pageEl.querySelector(`[data-i="${k}"]`)); });
+  say(`「${s.name}」は「${PAGE_NAMES[i]}」に いるよ！ もどすなら「はがす」を 押してね`);
+}
 function renderTray() {
-  const items = SEALS.filter(s => state.own[s.id] && (filter === 'all' || s.cat === filter)).map(s => {
+  const seen = new Set([...state.seen, ...Object.keys(state.own), ...state.pages.flat().map(p => p.id)]);
+  if (seen.size !== state.seen.length) { state.seen = [...seen]; save(); }
+  const items = SEALS.filter(s => seen.has(s.id) && (filter === 'all' || s.cat === filter)).map(s => {
+    const have = state.own[s.id], at = have ? 0 : whereIs(s.id), away = at < 0 ? 'プレゼントしたよ' : `${PAGE_NAMES[at]}に はってあるよ`;
     const b = document.createElement('button');
     b.type = 'button';
-    b.className = 'item' + (s.rare >= 2 ? ' ur' : '');
-    b.setAttribute('aria-label', `${s.name} ${state.own[s.id]}まい`);
+    b.className = 'item' + (s.rare >= 2 ? ' ur' : '') + (have ? '' : ' away');
+    b.setAttribute('aria-label', `${s.name} ${have ? `${have}まい` : away}`);
     b.innerHTML = s.art;
     const n = document.createElement('b');
-    n.textContent = state.own[s.id];
+    n.textContent = have || (at < 0 ? '🎁' : PAGE_NAMES[at]);
     b.append(n);
-    b.onclick = () => stick(s);
+    b.onclick = () => (have ? stick(s) : findSeal(s));
     return b;
   });
   if (!items.length) {
@@ -133,8 +145,6 @@ function renderTray() {
   const tray = $('tray'), left = tray.scrollLeft;
   tray.replaceChildren(...items);
   tray.scrollLeft = left;
-  const seen = new Set([...state.seen, ...Object.keys(state.own), ...state.pages.flat().map(p => p.id)]);
-  if (seen.size !== state.seen.length) { state.seen = [...seen]; save(); }
   $('count').textContent = `あつめた ${seen.size}/${SEALS.length}`;
   $('goal').textContent = `🌈プリズムまで あと${GOAL - state.point}まい`;
   const done = state.last === today();
@@ -240,7 +250,7 @@ $('tabs').replaceChildren(...TAB_ORDER.map(i => {
   b.type = 'button';
   b.dataset.page = i;
   b.textContent = name;
-  b.onclick = () => { current = i; renderPage(); b.scrollIntoView({ block: 'nearest', inline: 'nearest' }); };
+  b.onclick = () => { current = i; renderPage(); renderTray(); b.scrollIntoView({ block: 'nearest', inline: 'nearest' }); };
   return b;
 }));
 document.querySelectorAll('#filters button').forEach(b => b.onclick = () => {
@@ -315,7 +325,7 @@ $('take').onclick = () => {
 };
 
 /* ---- おんがく（4 Music Box Tracks より「cute tune」 作曲 Aureolus_Omicron・CC0） ---- */
-const BGM_URL = 'bgm.mp3?v=3.50';
+const BGM_URL = 'bgm.mp3?v=3.51';
 const BGM_PAD = .5, BGM_LEN = 6048006 / 44100; // 前後の のりしろを のぞいた まん中だけを くり返す
 let audio = null, bgm = null, gain = null, musicOn = false, volume = 50;
 try {

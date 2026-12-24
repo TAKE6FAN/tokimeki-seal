@@ -58,6 +58,9 @@ small{font-weight:400;font-size:11px}
 .item{flex:none;width:64px;position:relative;background:#fff7fb;border-radius:14px;padding:5px;aspect-ratio:1;display:flex;align-items:center}
 .item:active{background:#ffe0ee;box-shadow:0 0 0 3px #ff9fc4}
 .item b{position:absolute;right:-3px;bottom:-3px;background:#b79be8;color:#fff;border-radius:99px;font-size:10px;padding:1px 6px}
+.item.away{background:#f6f1f5;box-shadow:none}
+.item.away svg{opacity:.32}
+.item.away b{background:#fff;color:#7a5a78;border:1px solid #cdb9ca;font-size:9px;padding:1px 4px;white-space:nowrap}
 .empty{flex:1;font-size:12px;align-self:center;text-align:center}
 .note{text-align:center;font-size:11px;opacity:.7;margin-top:6px}
 #modal,#tradeModal{position:fixed;inset:0;background:#7a5a7866;display:flex;align-items:center;justify-content:center;z-index:9}
