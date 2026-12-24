@@ -157,6 +157,51 @@ const reindeer = animal('#d3a078', '#a9dcb0', {
   front: '<circle cx="50" cy="54" r="6" fill="#ff5c6f" stroke="#8a6079" stroke-width="2.500"/><circle cx="48" cy="52" r="1.800" fill="#fff"/>' });
 SEALS.push({ id: 'santa_san', name: 'サンタさん', art: santaSan, rare: 0 }, { id: 'reindeer', name: 'トナカイの ベル', art: reindeer, rare: 0 });
 
+/* ---- ヒーローと かいじゅう ---- */
+const brows = (y, c = LINE) => mirror(`<path d="M30 ${y - 11}l15 5" stroke="${c}" stroke-width="4" stroke-linecap="round"/>`);
+const glare = (y, c = LINE) => mirror(`<circle cx="39" cy="${y}" r="4.500" fill="${c}"/>`) + `<circle cx="40.500" cy="${y - 1.5}" r="1.500" fill="#fff"/><circle cx="62.500" cy="${y - 1.5}" r="1.500" fill="#fff"/>` + brows(y, c);
+const smirk = y => `<path d="M42 ${y}q9 6 17-2" fill="none" stroke="${LINE}" stroke-width="2.600" stroke-linecap="round"/>`;
+const fangs = (y, w = 14) => `<path d="M${50 - w} ${y}q${w} ${w} ${w * 2} 0z" fill="#7a2f45" stroke="${LINE}" stroke-width="2.200" stroke-linejoin="round"/>` + mirror(`<path d="M${50 - w + 4} ${y + .5}l2.500 5.500l2.500-5.500z" fill="#fff"/>`);
+const starAt = (x, y, s, c) => `<g transform="translate(${x} ${y}) scale(${s}) translate(-50 -52)"><path d="${STAR}" fill="${c}" stroke="${LINE}" stroke-width="7" stroke-linejoin="round"/></g>`;
+const bolt = (x, y, s, c, r = 0) => `<path transform="translate(${x} ${y}) rotate(${r}) scale(${s})" d="M3-14L-8 2h6l-3 12L8-3H2z" fill="${c}" stroke="${LINE}" stroke-width="2.200" stroke-linejoin="round"/>`;
+const fire = (x, y, s, r = 0) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})">${PA('M0 12Q-13 8-10-4Q-7 0-5-2Q-6-12 2-18Q2-9 8-6Q13 8 0 12z', '#ff7a45')}<path d="M0 9Q-6 6-3-1Q0-3 1-7Q7 2 4 6Q2 9 0 9z" fill="#ffe066"/></g>`;
+const HERO_ART = {
+  hero_star: svg(PA('M24 60L0 92q8 0 12 6q8-5 18-2h40q10-3 18 2q4-6 12-6L76 60z', '#f0485e') + shirt('#3f6fd8') + puffy(HEAD, '#ffe6d6',
+    PA('M14 48q0-31 36-31t36 31q-8-7-17-6q-9 1-19 7q-10-6-19-7q-9-1-17 6z', '#3f6fd8') + PA('M19 47q16-8 31 2q15-10 31-2q0 14-11 16q-12 1-20-8q-8 9-20 8q-11-2-11-16z', '#f0485e') +
+    mirror('<path d="M29 50l15 5q-2 5-8 4q-6-2-7-9z" fill="#fff"/><circle cx="38" cy="55.500" r="2.200" fill="#2e222c"/>') + smirk(70)) + starAt(50, 28, .24, '#ffe45c') + starAt(50, 90, .16, '#ffe45c')),
+  hero_knight: svg(PA('M50 18Q46-10 70-8Q92-4 86 16Q78 4 66 8Q56 10 54 20z', '#f0485e') + shirt('#5b86dd') + puffy(HEAD, '#ccd6e8',
+    PA('M17 46q33-9 66 0v12q-33 12-66 0z', '#37405f') + mirror('<path d="M30 49l15 4q-3 6-9 4q-5-2-6-8z" fill="#ffe45c"/>') + '<path d="M50 18v26M50 64v15" stroke="#8a93ad" stroke-width="3"/>' + mirror('<g fill="#8a93ad"><circle cx="36" cy="70" r="1.700"/><circle cx="43" cy="72" r="1.700"/><circle cx="29" cy="67" r="1.700"/></g>')) +
+    PA('M-4 62q14 0 17-6q4 6 17 6q2 24-17 34q-19-10-17-34z', '#5b86dd') + starAt(13, 76, .2, '#ffe45c') + PA('M84 74V24l5-10l5 10v50z', '#eef3fb') + PA('M77 73h24v6H77zM86 79h6v13h-6z', '#d9a03f')),
+  hero_ninja: svg(PA('M78 34q14-12 22-6q-6 4-4 9q-10 1-16 3zM80 40q14 0 18 8q-8 0-11 4q-6-6-10-6z', '#f0485e') + shirt('#33406e') + puffy(HEAD, '#43528a',
+    PA('M17 47q33-8 66 0q2 8-2 15q-31 8-62 0q-4-7-2-15z', '#ffe6d6') + glare(55) + PA('M15 40q35-12 70 0v-9q-35-12-70 0z', '#f0485e') + PA('M36 24h28v12H36z', '#dfe6f2')) + starAt(50, 30, .1, '#ffe45c') +
+    `<g transform="translate(8 80) rotate(15)">${PA('M0-17L4-4L17 0L4 4L0 17L-4 4L-17 0L-4-4z', '#c3cde0')}<circle r="3" fill="#fff" stroke="${LINE}" stroke-width="2"/></g>`),
+  hero_robo: svg(`<path d="M50 20V4" stroke="${LINE}" stroke-width="4"/>` + round(50, 2, 6, '#ff5c6f') + mirror(PA('M16 40H4v20h12z', '#f7b733')) + shirt('#4f97c9') + puffy('M26 18h48q12 0 12 12v38q0 12-12 12H26q-12 0-12-12V30q0-12 12-12z', '#8fd3ee',
+    PA('M24 32h52q4 0 4 4v18q0 4-4 4H24q-4 0-4-4V36q0-4 4-4z', '#2f3a5c') + mirror('<path d="M31 40l14 5v6H34q-3-4-3-11z" fill="#7dffe1"/>') + '<path d="M36 68h28M43 64v8M50 64v8M57 64v8" stroke="#3b6f8f" stroke-width="2.500" stroke-linecap="round"/>') + round(50, 89, 5, '#ffe45c')),
+  hero_dragon: svg(mirror(PA('M24 50Q8 20-14 30Q-4 36-8 46Q0 44 2 54Q8 50 12 60Q18 56 24 64z', '#e0484f')) + shirt('#ffd07a') + mirror(PA('M30 30Q14 18 20-4Q30 10 44 20z', '#ffe066')) + puffy(HEAD, '#ff7f62',
+    PA('M26 62q24-10 48 0q4 16-24 17q-28-1-24-17z', '#ffe0b8') + glare(48) + mirror('<ellipse cx="44" cy="63" rx="1.800" ry="1.300" fill="#8a6079"/>') + '<path d="M36 69q14 7 28 0" fill="none" stroke="#8a6079" stroke-width="2.400" stroke-linecap="round"/>' + mirror('<path d="M38 70l2 5l3-4z" fill="#fff" stroke="#8a6079" stroke-width="1"/>')) + fire(92, 80, .9, 14)),
+};
+const KAIJU_BODY = 'M50 14c20 0 31 13 31 28c0 9-3 13 3 22c10 16 0 28-14 28H30c-14 0-24-12-14-28c6-9 3-13 3-22c0-15 11-28 31-28z';
+const kaiju = (c, belly, back, front) => svg(back + puffy(KAIJU_BODY, c, `<path d="M50 64c14 0 20 9 19 17q-1 9-19 9t-19-9c-1-8 5-17 19-17z" fill="${belly}"/><path d="M34 76h32M36 84h28" stroke="${LINE}" stroke-width="1.300" opacity=".35"/>` + front) + mirror(PA('M22 62Q8 60 6 70l4 1l-1 5l5-1l2 4Q24 78 26 72z', c)));
+const KAIJU_ART = {
+  kai_gao: kaiju('#7fcf8a', '#e8f7c8', PA('M74 84q26 6 28-16q6 26-12 28q-14 2-20-4z', '#7fcf8a') + PA('M28 26L18 10l16 4l4-18l12 14L62-4l4 18l16-4l-10 16z', '#ffb347'), glare(38) + fangs(49)),
+  kai_gotsu: kaiju('#b3a89d', '#d8cfc4', mirror(PA('M26 24L8 22l6-16l18 4z', '#8f8378')) + PA('M36 18l4-20l16-4l10 22z', '#9d9187'), glare(38, '#c0392b') + '<path d="M36 52h28v7H36z" fill="#fff" stroke="#8a6079" stroke-width="2.200"/><path d="M43 52v7M50 52v7M57 52v7" stroke="#8a6079" stroke-width="1.600"/><path d="M28 24l7 5l-3 6M70 62l-6 4l4 5M26 66l6 3" fill="none" stroke="#7a6f66" stroke-width="2"/>'),
+  kai_biri: kaiju('#ffdc4a', '#fff6c4', bolt(18, 14, 1.1, '#ffb020', -28) + bolt(82, 14, 1.1, '#ffb020', 28) + bolt(96, 74, 1, '#6fd0ff', 20) + bolt(2, 46, .8, '#6fd0ff', -20), glare(38) + fangs(49, 12) + mirror('<path d="M20 50l8 2l-7 5zM14 72l9 0l-7 6z" fill="#5b4a57"/>')),
+  kai_nyoro: svg([[-10, 14], [12, 6], [34, 2], [56, 2], [78, 6]].map(([x]) => PA(`M${x + 14} 66q-12 14-4 26q6 6 11 0q-6-2-4-8q3-10 10-18z`, '#a77be0')).join('') + PA('M88 66q14 10 16 22q-2 8-9 6q2-10-16-22z', '#a77be0') + puffy('M50 4c26 0 38 18 36 38c-1 12-8 28-36 28S15 54 14 42C12 22 24 4 50 4z', '#b98cf0', glare(38) + `<ellipse cx="50" cy="55" rx="7" ry="6" fill="#7a2f45" stroke="${LINE}" stroke-width="2.200"/><g fill="#d9bdfb"><circle cx="64" cy="16" r="4"/><circle cx="54" cy="12" r="2.500"/><circle cx="74" cy="25" r="3"/></g>`)),
+  kai_gyoro: kaiju('#5fc7c9', '#d5f5ef', mirror(PA('M32 22Q22 8 28-6Q34 6 46 14z', '#ffe066')) + PA('M74 84q22 8 26-10q6 20-8 24q-14 4-22-4z', '#5fc7c9'), `<circle cx="50" cy="36" r="14" fill="#fff" stroke="${LINE}" stroke-width="2.500"/><circle cx="50" cy="37" r="7.500" fill="#f0485e"/><circle cx="50" cy="37" r="3.800" fill="#2e222c"/><circle cx="52.500" cy="34" r="1.800" fill="#fff"/><path d="M32 22l16 5l20-7" fill="none" stroke="${LINE}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>` + fangs(54, 11)),
+};
+const goldRays = Array.from({ length: 16 }, (_, i) => `<path d="M50 50L42-22h16z" fill="${i % 2 ? '#ffe98a' : '#ffb938'}" transform="rotate(${i * 22.5} 50 50)"/>`).join('');
+const ultraHero = svg(goldRays + PA('M24 56L-8 90q10 0 15 8q10-7 22-4h42q12-3 22 4q5-8 15-8L76 56z', '#e0263f') + shirt('#ffd23f') + mirror(PA('M20 40L-4 14l6 22l-8 0l22 18z', '#fff3b8')) + puffy(HEAD, '#ffd23f',
+  PA('M18 44q16-6 32 4q16-10 32-4q4 18-12 19q-12 0-20-8q-8 8-20 8q-16-1-12-19z', '#26346b') + mirror('<path d="M27 47l18 7q-3 7-10 5q-7-3-8-12z" fill="#7df2ff"/>') + PA('M34 66h32l-5 12q-11 4-22 0z', '#f6f1e4') + '<path d="M42 68v9M50 68v10M58 68v9" stroke="#8a6079" stroke-width="1.800"/>') +
+  PA('M50-14l8 24l-3 26H45l-3-26z', '#e0263f') + starAt(50, 90, .2, '#e0263f') + spark(4, 8, 11, '#fff', 1) + spark(96, 10, 9, '#fff', 2) + spark(8, 74, 8, '#fff', 3) + spark(94, 72, 10, '#fff', 1));
+const ultraKaiju = svg(PA(flame, '#2b6fd6') + PA('M50-2c6 16 18 12 20 4c6 12 2 18 0 22c8-2 12-6 12-12c12 18 12 38 4 54c-8 20-24 26-36 26s-28-6-36-26c-8-16-8-36 4-54c0 6 4 10 12 12c-2-4-6-10 0-22c2 8 14 12 20-4z', '#7fe0ff') +
+  mirror(PA('M24 60Q4 24-20 34Q-10 40-14 52Q-4 50-4 62Q6 58 10 70z', '#5a2a4f')) + PA('M26 30L12 8l18 6L36-10l14 16L64-10l6 24l18-6L74 30z', '#ffc93d') + puffy(KAIJU_BODY, '#3b2f56',
+  '<path d="M50 62c14 0 20 10 19 18q-1 10-19 10t-19-10c-1-8 5-18 19-18z" fill="#ffc93d"/><path d="M33 72h34M32 80h36" stroke="#b07a1c" stroke-width="2"/>' + mirror('<path d="M27 32l19 9q-4 8-12 5q-7-4-7-14z" fill="#ff3b5c" stroke="#fff" stroke-width="1.300"/>') +
+  '<path d="M32 50q18 16 36 0q-3 13-18 13T32 50z" fill="#ff5c7a" stroke="#fff" stroke-width="1.500"/>' + mirror('<path d="M36 52.500l3 7l4-4.500z" fill="#fff"/>')) + mirror(PA('M22 62Q4 58 2 72l5 0l0 6l6-2l3 5Q24 78 26 72z', '#3b2f56')) + spark(0, 88, 9, '#7fe0ff', 1) + spark(100, 86, 10, '#ffe45c', 2) + spark(50, -16, 8, '#fff', 3));
+const HEROES = [['hero_star', 'スターヒーロー'], ['hero_knight', 'ひかりの きし'], ['hero_ninja', 'かげの にんじゃ'], ['hero_robo', 'ロボ ガチャン'], ['hero_dragon', 'ほのおの ドラゴン']];
+const KAIJUS = [['kai_gao', 'かいじゅう ガオ'], ['kai_gotsu', 'かいじゅう ゴツ'], ['kai_biri', 'かいじゅう ビリ'], ['kai_nyoro', 'かいじゅう ニョロ'], ['kai_gyoro', 'かいじゅう ギョロ']];
+SEALS.push(...[...HEROES, ...KAIJUS].map(([id, name]) => ({ id, name, art: HERO_ART[id] || KAIJU_ART[id], rare: 0 })),
+  { id: 'ur_hero', name: 'おうごんの スーパーヒーロー', art: ultraHero, rare: 2 }, { id: 'ur_kaiju', name: 'でんせつの かいじゅうおう', art: ultraKaiju, rare: 2 });
+
 /* ---- プリズム（10まい あつめると 出る） ---- */
 const PRISM = [['egg', 'ぽわたま'], ['chick', 'ぷりんぴよ'], ['seal', 'しずくん'], ['cat', 'ほしにゃん'], ['hog', 'いちごはり'], ['rabbit', 'みみ'], ['panda', 'ささまる'], ['squirrel', 'くるみ'], ['bear', 'はちみつ'], ['heart', 'ハート']];
 const prismDefs = '<defs><linearGradient id="prism" gradientUnits="userSpaceOnUse" x1="5" y1="5" x2="95" y2="95">' +
@@ -169,7 +214,7 @@ SEALS.push(...PRISM.map(([id, name]) => ({ id: `pr_${id}`, name: `プリズム $
 const ANIMALS = ['reindeer', 'squirrel', 'panda', 'rabbit', 'bear', 'fox', 'tanuki', 'frog', 'elephant', 'sheep', 'koala'];
 const FRIEND_RE = /^(egg|sprout|berry|sleep|santa|santa_san|gold|chick|cat|seal|hog)2?$/;
 for (const s of SEALS) {
-  s.cat = s.rare > 2 ? (s.id === 'pr_heart' ? 'item' : ANIMALS.includes(s.id.slice(3)) ? 'animal' : 'friend') : ANIMALS.includes(s.id) ? 'animal' : /angel/.test(s.id) ? 'angel' : /devil/.test(s.id) ? 'devil'
+  s.cat = /hero|^kai|kaiju/.test(s.id) ? 'hero' : s.rare > 2 ? (s.id === 'pr_heart' ? 'item' : ANIMALS.includes(s.id.slice(3)) ? 'animal' : 'friend') : ANIMALS.includes(s.id) ? 'animal' : /angel/.test(s.id) ? 'angel' : /devil/.test(s.id) ? 'devil'
     : FRIEND_RE.test(s.id) && s.id !== 'berry2' ? 'friend' : 'item';
 }
 const BY_ID = new Map(SEALS.map(s => [s.id, s]));
@@ -212,7 +257,17 @@ const softCream = (x, y, s, r, c, d) => `<g transform="translate(${x} ${y}) rota
 const sprinkles = [[8, 40, 20], [22, 58, 70], [40, 46, -30], [56, 60, 40], [72, 42, -60], [90, 56, 10], [14, 74, -40], [34, 66, 15], [66, 72, 80], [88, 76, -20], [48, 30, 60], [80, 24, 30], [20, 22, -15], [62, 10, 45], [36, 10, 0], [6, 10, 60]]
   .map(([x, y, r], i) => `<rect x="${x - 2.5}" y="${y - .9}" width="5" height="1.800" rx=".9" fill="${['#ff9fc4', '#ffd45c', '#8fd3f2', '#c4a6f0'][i % 4]}" transform="rotate(${r} ${x} ${y})"/>`).join('');
 const waffle = '<path d="M0 113h100v12H0z" fill="#f3c98b"/><path d="' + Array.from({ length: 15 }, (_, i) => `M${i * 8 - 8} 125l12-12M${i * 8 - 8} 113l12 12`).join('') + '" stroke="#dba45c" stroke-width="1"/><path d="M0 113h100" stroke="#dba45c" stroke-width="1.500"/>';
+const building = (x, w, h, c, seed) => `<rect x="${x}" y="${125 - h}" width="${w}" height="${h}" fill="${c}"/><g fill="#ffe58a">` + Array.from({ length: Math.floor(h / 8) * Math.floor(w / 5) }, (_, i) => {
+  const n = Math.floor(w / 5), cx = x + 1.8 + (i % n) * 5, cy = 125 - h + 4 + Math.floor(i / n) * 8;
+  return (i * 7 + seed) % 5 < 3 ? `<rect x="${cx}" y="${cy}" width="2.600" height="3.800" rx=".5"/>` : ''; }).join('') + '</g>';
+const planet = (x, y, r, c, d) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/><path d="M${x - r * .8} ${y - r * .2}q${r * .8} ${r * .35} ${r * 1.7} 0M${x - r * .7} ${y + r * .4}q${r * .7} ${r * .3} ${r * 1.4} 0" fill="none" stroke="${d}" stroke-width="${r * .16}" stroke-linecap="round"/>`;
 const SCENES = {
+  13: scene(Array.from({ length: 9 }, (_, i) => `<path d="M50 128L${-60 + i * 26}-20h13z" fill="#fff" opacity=".16"/>`).join('') + '<circle cx="50" cy="74" r="15" fill="#fff2b0"/>' + starAt(50, 75, .22, '#ff9d3c') + puff(4, 70, .8) + puff(76, 62, .9) +
+    building(0, 13, 38, '#8c74c9', 1) + building(27, 14, 34, '#8c74c9', 3) + building(58, 12, 36, '#8c74c9', 2) + building(86, 15, 42, '#8c74c9', 0) + building(11, 18, 27, '#5a4a9c', 4) + building(40, 20, 21, '#5a4a9c', 1) + building(69, 18, 29, '#5a4a9c', 2) + '<path d="M0 119h100v6H0z" fill="#3d3370"/><path d="M2 122h96" stroke="#ffe58a" stroke-width="1" stroke-dasharray="6 5"/>'),
+  14: scene([[8, 14], [22, 40], [36, 20], [50, 58], [64, 30], [78, 12], [92, 46], [12, 66], [34, 74], [66, 66], [94, 78], [46, 8], [58, 88], [6, 90]].map(([x, y], i) => i % 3 ? `<circle cx="${x}" cy="${y}" r="${i % 2 ? .8 : 1.200}" fill="#fff"/>` : star4(x, y, 2.600, '#ffe58a')).join('') +
+    planet(80, 72, 10, '#ffb36b', '#f08a45') + '<ellipse cx="80" cy="72" rx="17" ry="4" fill="none" stroke="#ffe3b0" stroke-width="2" transform="rotate(-18 80 72)"/><path d="M71.500 67a10 10 0 0 1 17-2z" fill="#ffb36b"/>' + planet(17, 78, 6.500, '#7fd0ee', '#4fa9d3') + planet(38, 34, 4, '#ff9fc4', '#e5709f') +
+    '<g transform="translate(47 82) rotate(24)"><path d="M-4 14L0 27L4 14z" fill="#ffb938"/><path d="M-7 4l-6 10l6-1zM7 4l6 10l-6-1z" fill="#f0485e"/><path d="M0-19Q9-9 7 14H-7Q-9-9 0-19z" fill="#f4f7ff"/><path d="M0-19Q5-13 6.300-7H-6.300Q-5-13 0-19z" fill="#f0485e"/><circle cy="0" r="3.600" fill="#7fd0ee" stroke="#4a5a96" stroke-width="1.300"/></g>' +
+    '<path d="M0 115q50-15 100 0v10H0z" fill="#c9cde6"/><g fill="#a9aed0"><ellipse cx="22" cy="116" rx="7" ry="2.200"/><ellipse cx="62" cy="113" rx="5" ry="1.700"/><ellipse cx="84" cy="119" rx="8" ry="2.400"/><ellipse cx="44" cy="121" rx="4" ry="1.300"/></g>'),
   11: scene([[10, 60, .1, '#fff', -15], [30, 48, .07, '#ffb3d1', 12], [52, 66, .09, '#fff', 10], [92, 52, .08, '#ffb3d1', -10], [70, 40, .06, '#d9b8f5', 15], [14, 30, .09, '#ffb3d1', 20], [44, 22, .1, '#fff', -12], [84, 18, .09, '#fff', 14], [62, 6, .07, '#ffb3d1', 0], [40, 92, .07, '#ff9fc4', -14], [60, 84, .06, '#d9b8f5', 12], [50, 102, .08, '#fff', 0]].map(a => heart(...a)).join('') +
     balloon(20, 78, .24, '#ff8fb8', -8) + balloon(80, 74, .27, '#ff9fc4', 8) + balloon(66, 92, .15, '#cda9f2', -6) + balloon(35, 95, .13, '#ffc2d9', 6) +
     '<path d="M0 112h100v13H0z" fill="#ffc4da"/>' + lace + '<path d="M0 119h100" stroke="#fff" stroke-width="1" stroke-dasharray="3 2"/>' + bow(50, 113, .62, '#ff7fae')),

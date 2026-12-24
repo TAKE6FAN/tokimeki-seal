@@ -9,7 +9,7 @@ with sync_playwright() as pw:
     for w, h, touch in ((320, 568, 1), (360, 640, 1), (375, 667, 1), (390, 760, 1), (430, 860, 1), (1280, 760, 0)):
         c = b.new_context(viewport={'width': w, 'height': h}, has_touch=bool(touch), is_mobile=bool(touch)); c.route('http://seal.test/**', serve); p = c.new_page(); p.goto(URL)
         r = p.evaluate("(() => { const t = document.getElementById('tabs'), b = [...t.children]; return [b.length, t.scrollWidth <= t.clientWidth, new Set(b.map(x => x.offsetTop)).size, getComputedStyle(b[0]).fontSize, b.every(x => x.scrollWidth <= x.clientWidth && x.getBoundingClientRect().right <= innerWidth), document.getElementById('page').clientHeight] })()")
-        print(w, r); assert r[:3] == [13, True, 2] and r[4]
+        print(w, r); assert p.evaluate("(() => { const f = document.getElementById('filters'); return f.scrollWidth <= f.clientWidth })()"), 'しぼりこみが はみ出し'; assert r[:3] == [15, True, 2] and r[4]
         if w in (360, 1280):
             p.click('#tabs button:text("クリスマス")')
             for i, (n, x, y) in enumerate((('サンタさん', .35, .4), ('トナカイの ベル', .68, .42))):
@@ -20,8 +20,8 @@ with sync_playwright() as pw:
     p.evaluate("s => localStorage.setItem('tokimeki-seal-v1', s)", json.dumps(OLD))
     for _ in range(2):  # 2回開いても増えない
         p.reload(); s = json.loads(p.evaluate("localStorage.getItem('tokimeki-seal-v1')"))
-        assert s['own'] == {'cat': 1, 'heart': 1, 'santa_san': 1, 'reindeer': 1}, s['own']
-        assert [len(x) for x in s['pages']] == [1, 0, 2, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0] and s['friends'] == OLD['friends'] and s['me'] == OLD['me']
+        assert s['own'] == {'cat': 1, 'heart': 1, 'santa_san': 1, 'reindeer': 1, **{k: 1 for k in ('hero_star', 'hero_knight', 'hero_ninja', 'hero_robo', 'hero_dragon', 'kai_gao', 'kai_gotsu', 'kai_biri', 'kai_nyoro', 'kai_gyoro')}}, s['own']
+        assert [len(x) for x in s['pages']] == [1, 0, 2, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0] and s['friends'] == OLD['friends'] and s['me'] == OLD['me']
     p.click('#tabs button:text("もり")'); assert p.locator('#page .seal').count() == 1 and 'p5' in p.get_attribute('#page', 'class')
     p.click('#tabs button:text("しばふ")'); assert p.locator('#page .seal').count() == 1 and 'p8' in p.get_attribute('#page', 'class')
     print('前の記録: 合格'); b.close()

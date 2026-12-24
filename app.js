@@ -2,8 +2,10 @@
 /* ---- きろく（読みこむときに中身をチェック） ---- */
 const KEY = 'tokimeki-seal-v1';
 const clamp = v => Math.min(92, Math.max(8, Number(v) || 50));
-const PAGE_NAMES = ['いちごミルク', 'ソーダ', 'ラベンダー', 'てんし', 'あくま', 'もり', 'うみ', 'さばく', 'しばふ', 'クリスマス', 'お正月', 'ハート', 'ソフト'];
+const PAGE_NAMES = ['いちごミルク', 'ソーダ', 'ラベンダー', 'てんし', 'あくま', 'もり', 'うみ', 'さばく', 'しばふ', 'クリスマス', 'お正月', 'ハート', 'ソフト', 'まち', 'うちゅう'];
+const TAB_ORDER = [0, 2, 1, 3, 4, 7, 5, 6, 9, 14, 10, 11, 12, 8, 13]; // 長い名前を 上下に そろえて、2段に おさめる
 const NEW_IN_V3 = ['santa_san', 'reindeer'];
+const NEW_IN_V4 = [...HEROES, ...KAIJUS].map(([id]) => id);
 const NEW_IN_V2 = SEALS.filter(s => ['angel', 'devil', 'animal'].includes(s.cat) && s.rare === 0 && s.id !== 'reindeer').map(s => s.id);
 const COLORS = ['いちご', 'ソーダ', 'ラベンダー', 'みかん', 'メロン', 'ミルク', 'そら', 'さくら'];
 const PETS = ['りす', 'パンダ', 'うさぎ', 'くま', 'ねこ', 'ぴよ', 'あざらし', 'はりねずみ'];
@@ -30,11 +32,11 @@ function parseCode(text) {
 }
 function load() {
   const fresh = {
-    v: 3, own: { egg: 1, chick: 1, cat: 1, seal: 1, hog: 1, santa: 1, tree: 1, heart: 2, star: 2 },
+    v: 4, own: { egg: 1, chick: 1, cat: 1, seal: 1, hog: 1, santa: 1, tree: 1, heart: 2, star: 2 },
     pages: PAGE_NAMES.map(() => []), last: '', seen: [],
     me: { a: rand(8), b: rand(8), id: randomText(6) }, friends: {}, used: [], sent: [], point: 0, bonus: { day: '', n: 0 },
   };
-  for (const id of [...NEW_IN_V2, ...NEW_IN_V3]) fresh.own[id] = 1;
+  for (const id of [...NEW_IN_V2, ...NEW_IN_V3, ...NEW_IN_V4]) fresh.own[id] = 1;
   try {
     const d = JSON.parse(localStorage.getItem(KEY));
     if (!d) return fresh;
@@ -43,7 +45,7 @@ function load() {
       const n = Math.floor(Number(d.own[s.id]));
       if (n > 0) own[s.id] = Math.min(n, 999);
     }
-    const gifts = [...(d.v >= 2 ? [] : NEW_IN_V2), ...(d.v >= 3 ? [] : NEW_IN_V3)]; // まえの版の人にも くばる
+    const gifts = [...(d.v >= 2 ? [] : NEW_IN_V2), ...(d.v >= 3 ? [] : NEW_IN_V3), ...(d.v >= 4 ? [] : NEW_IN_V4)]; // まえの版の人にも くばる
     for (const id of gifts) own[id] = (own[id] || 0) + 1;
     const pages = PAGE_NAMES.map((_, i) => (d.pages[i] || []).filter(p => BY_ID.has(p.id)).slice(0, 200)
       .map(p => ({ id: p.id, x: clamp(p.x), y: clamp(p.y) })));
@@ -53,7 +55,7 @@ function load() {
       if (/^[a-z0-9]{6}$/.test(id)) friends[id] = { a: word(f.a), b: word(f.b), n: Math.min(999, Math.floor(Number(f.n)) || 1) };
     }
     const strings = v => (Array.isArray(v) ? v.filter(x => typeof x === 'string') : []);
-    return { v: 3, own, pages, last: String(d.last), seen: strings(d.seen).filter(id => BY_ID.has(id)), me, friends,
+    return { v: 4, own, pages, last: String(d.last), seen: strings(d.seen).filter(id => BY_ID.has(id)), me, friends,
       used: strings(d.used).slice(-500), sent: strings(d.sent).filter(c => parseCode(c)).slice(-5),
       point: Math.min(GOAL - 1, Math.max(0, Math.floor(Number(d.point)) || 0)), bonus: { day: String(d.bonus?.day || ''), n: Math.floor(Number(d.bonus?.n)) || 0 } };
   } catch { return fresh; }
@@ -225,7 +227,8 @@ function reveal(got, wait) {
 }
 $('close').onclick = () => { $('modal').hidden = true; showPrize(); };
 $('peel').onclick = () => { setPeel(!peeling); say(peeling ? 'はがしたい シールを タッチしてね' : 'はがすの おしまい！'); };
-$('tabs').replaceChildren(...PAGE_NAMES.map((name, i) => {
+$('tabs').replaceChildren(...TAB_ORDER.map(i => {
+  const name = PAGE_NAMES[i];
   const b = document.createElement('button');
   b.type = 'button';
   b.dataset.page = i;
