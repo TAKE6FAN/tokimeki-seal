@@ -29,6 +29,11 @@ const chick = sleepy => svg(puffy('M50 20c24 0 36 20 36 40s-12 30-36 30s-36-10-3
   PA('M28 30q0-16 22-16t22 16q-5 8-9 1q-6 12-13 1q-6 9-12 0q-5 6-10-2z', '#d99a6c') + face(57, sleepy)));
 const cat = sleepy => svg(puffy('M22 16l18 14q10-4 20 0l18-14l4 30c8 14 8 32-8 40c-12 7-36 7-48 0c-16-8-16-26-8-40z', '#e4d6fb',
   face(58, sleepy) + PA('M50 29l4 8l9 1l-7 6l2 9l-8-5l-8 5l2-9l-7-6l9-1z', '#ffe58a')));
+const seal = sleepy => svg(puffy('M50 10C62 28 86 44 86 62c0 20-16 28-36 28S14 82 14 62c0-18 24-34 36-52z', '#d5effc',
+  face(58, sleepy) + `<path d="M20 66l-9 2M20 72l-8 6M80 66l9 2M80 72l8 6" stroke="${LINE}" stroke-width="2" stroke-linecap="round"/>` +
+  PA('M32 84q-12 12-22 4q10-2 12-12zM68 84q12 12 22 4q-10-2-12-12z', '#d5effc')));
+const hog = sleepy => svg(puffy('M50 12l10 10l14-4l2 14l14 6l-7 13l9 12l-13 7v16l-15-2l-14 8l-14-8l-15 2V68L8 61l9-12l-7-13l14-6l2-14l14 4z', '#ff9db4',
+  PA('M50 36c18 0 30 14 30 28s-12 22-30 22s-30-8-30-22s12-28 30-28z', '#fff1e4') + face(60, sleepy) + PA('M50 26l-10-6l7-2l3-8l3 8l7 2z', '#a9dc9a')));
 const HEART = 'M50 85C22 66 12 50 14 37c2-16 24-22 36-4c12-18 34-12 36 4c2 13-8 29-36 48z';
 const STAR = 'M50 12l11 23l26 4l-19 18l5 26l-23-13l-23 13l5-26l-19-18l26-4z';
 const EGG = 'M50 10c20 0 34 30 34 50c0 18-15 29-34 29S16 78 16 60c0-20 14-50 34-50z';
@@ -43,6 +48,10 @@ const SEALS = [
   ['chick2','ねむねむ ぷりんぴよ',   chick(true)],
   ['cat',   'ほしにゃん',           cat(false)],
   ['cat2',  'ねむねむ ほしにゃん',   cat(true)],
+  ['seal',  'しずくん',             seal(false)],
+  ['seal2', 'ねむねむ しずくん',     seal(true)],
+  ['hog',   'いちごはり',           hog(false)],
+  ['hog2',  'ねむねむ いちごはり',   hog(true)],
   ['heart', 'ぷくぷくハート',        svg(puffy(HEART, '#ff9fc4'))],
   ['star',  'おほしさま',            svg(puffy(STAR, '#ffe58a', face(52)))],
   ['ribbon','りぼん',                svg(puffy('M50 44C36 26 14 22 13 40s6 30 37 16c31 14 38 2 37-16S64 26 50 44zM46 56L32 84l13-4l7 9l5-31z', '#c9b3f5', '<circle cx="50" cy="50" r="9" fill="#e2d4ff" stroke="#8a6079" stroke-width="2.5"/>'))],
@@ -66,7 +75,7 @@ const BY_ID = new Map(SEALS.map(s => [s.id, s]));
 const KEY = 'tokimeki-seal-v1';
 const clamp = v => Math.min(92, Math.max(8, Number(v) || 50));
 function load() {
-  const fresh = { own: { egg: 1, chick: 1, cat: 1, santa: 1, tree: 1, heart: 2, star: 2 }, pages: [[], [], []], last: '' };
+  const fresh = { own: { egg: 1, chick: 1, cat: 1, seal: 1, hog: 1, santa: 1, tree: 1, heart: 2, star: 2 }, pages: [[], [], []], last: '' };
   try {
     const d = JSON.parse(localStorage.getItem(KEY));
     if (!d) return fresh;
@@ -208,7 +217,7 @@ $('close').onclick = () => { $('modal').hidden = true; };
 $('peel').onclick = () => { setPeel(!peeling); say(peeling ? 'はがしたい シールを タッチしてね' : 'はがすの おしまい！'); };
 document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => { current = Number(b.dataset.page); renderPage(); });
 
-const FRIENDS = [buddy(shellHat), chick(false), cat(false)];
+const FRIENDS = [buddy(shellHat), chick(false), seal(false), cat(false), hog(false)];
 let friend = 0;
 $('mascot').innerHTML = FRIENDS[0];
 $('mascot').onclick = () => { friend = (friend + 1) % FRIENDS.length; $('mascot').innerHTML = FRIENDS[friend]; };
