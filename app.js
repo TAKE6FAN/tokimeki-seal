@@ -2,7 +2,7 @@
 /* ---- きろく（読みこむときに中身をチェック） ---- */
 const KEY = 'tokimeki-seal-v1';
 const clamp = v => Math.min(92, Math.max(8, Number(v) || 50));
-const PAGE_NAMES = ['いちごミルク', 'ソーダ', 'ラベンダー', 'てんし', 'あくま', 'もり', 'うみ', 'さばく', 'しばふ', 'クリスマス', 'お正月'];
+const PAGE_NAMES = ['いちごミルク', 'ソーダ', 'ラベンダー', 'てんし', 'あくま', 'もり', 'うみ', 'さばく', 'しばふ', 'クリスマス', 'お正月', 'ハート', 'ソフト'];
 const NEW_IN_V3 = ['santa_san', 'reindeer'];
 const NEW_IN_V2 = SEALS.filter(s => ['angel', 'devil', 'animal'].includes(s.cat) && s.rare === 0 && s.id !== 'reindeer').map(s => s.id);
 const COLORS = ['いちご', 'ソーダ', 'ラベンダー', 'みかん', 'メロン', 'ミルク', 'そら', 'さくら'];

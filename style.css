@@ -9,10 +9,12 @@ h1{text-align:center;font-size:21px;color:#f06fa4;letter-spacing:.08em;text-shad
 #talk{flex:1;background:#fff;border:2px solid #ffc4dc;border-radius:18px;padding:9px 13px;font-size:13px;line-height:1.5}
 svg{display:block;width:100%;height:auto;overflow:visible}
 button{font:inherit;color:inherit;border:0;cursor:pointer}
-#tabs{display:grid;grid-template-columns:repeat(6,auto);flex:none;gap:3px}
+#tabs{display:grid;grid-template-columns:repeat(7,auto);flex:none;gap:3px}
 #tabs button{padding:7px 0;border-radius:12px 12px 4px 4px;font-size:clamp(11px,3.3vw,13px);white-space:nowrap;font-weight:700;background:#ffe3ee;opacity:.65}
 #tabs button[data-page="1"]{background:#d8f1fb}
 #tabs button[data-page="2"]{background:#eae0fb}
+#tabs button[data-page="11"]{background:#ffbfd8}
+#tabs button[data-page="12"]{background:#d5f3e3}
 #tabs button[data-page="10"]{background:#ffd9a0}
 #tabs button[data-page="9"]{background:#ffc9cf}
 #tabs button[data-page="3"]{background:#fff3c4}
@@ -24,8 +26,8 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 #tabs button[aria-current=true]{opacity:1}
 #page{position:relative;width:100%;flex:1;min-height:0;border-radius:22px;border:6px solid #fff;overflow:hidden;box-shadow:0 6px 18px #d98bb044;touch-action:none}
 .p0{background:#ffe3ee radial-gradient(#fff 4px,transparent 5px) 0 0/30px 30px}
-.p1{background:#d8f1fb linear-gradient(#ffffff99 2px,transparent 2px) 0 0/100% 28px}
-.p2{background:#eae0fb linear-gradient(45deg,#ffffff66 25%,transparent 25% 75%,#ffffff66 75%) 0 0/36px 36px}
+.p1{background:linear-gradient(#e3fbff,#8fe0ee 45%,#4fc3e0)}
+.p2{background:linear-gradient(#cdbdf2,#eccff0 50%,#ffe3dc)}
 .seal{position:absolute;width:23%;transform:translate(-50%,-50%);cursor:grab;filter:drop-shadow(0 3px 2px #7a5a7840)}
 .seal svg{pointer-events:none}
 .puni svg{animation:puni .55s ease}
@@ -66,6 +68,8 @@ small{font-weight:400;font-size:11px}
 .p7{background:linear-gradient(#ffe0c2,#fff2cf)}
 .p8{background:#d3efff}
 .p9{background:linear-gradient(#2f3f7a,#7d8fcb 70%,#c9d6f5)}
+.p11{background:linear-gradient(#ffd3e4,#ffe9f2 55%,#f3defc)}
+.p12{background:repeating-linear-gradient(90deg,#e2f8ee 0 22px,#f4fdf8 22px 44px)}
 .p10{background:linear-gradient(#ffc9a3,#fff0d2 70%)}
 .bg{position:absolute;inset:0;pointer-events:none}
 .bg svg{height:100%;overflow:hidden}
