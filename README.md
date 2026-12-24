@@ -11,6 +11,7 @@
 ## 中身
 
 - シート15種類、シール61種類。10まい集めると出るプリズム10種類
+- 音楽（最初はオフ・音量つき）と、シールをさわったときの「ぼよ〜ん」。音楽は [4 Music Box Tracks](https://opengameart.org/content/4-music-box-tracks) より「cute tune」（Aureolus_Omicron、CC0）
 - コードでシールを交換(サーバーは使いません。コードの複製や偽造は防げません)
 - きろくは端末のブラウザ内にだけ保存されます
 

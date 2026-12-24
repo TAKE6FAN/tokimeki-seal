@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
@@ -12,12 +12,19 @@
 <title>ときめきシール帳</title>
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" href="icon.png">
-<link rel="stylesheet" href="style.css?v=3.31">
+<link rel="stylesheet" href="style.css?v=3.40">
 </head>
 <body>
 <main>
   <header>
     <h1>ときめきシール帳</h1>
+    <button type="button" id="music" aria-expanded="false" aria-controls="sound">♪ オフ</button>
+    <div id="sound" hidden>
+      <p>おんがく <button type="button" id="musicSw" role="switch" aria-label="おんがく"></button></p>
+      <label for="volume">おんがくの 大きさ <b id="volNum"></b></label>
+      <input type="range" id="volume" min="0" max="100" step="5">
+      <p>ぼよ〜ん音 <button type="button" id="boingSw" role="switch" aria-label="ぼよ〜ん音"></button></p>
+    </div>
     <div class="hello"><div id="mascot" aria-hidden="true"></div><p id="talk">うごかないときは、Safari か Chrome で ひらいてね</p></div>
   </header>
 
@@ -71,7 +78,7 @@
     <button type="button" id="tradeClose">とじる</button>
   </div>
 </div>
-<script src="art.js?v=3.31"></script>
-<script src="app.js?v=3.31"></script>
+<script src="art.js?v=3.40"></script>
+<script src="app.js?v=3.40"></script>
 </body>
 </html>

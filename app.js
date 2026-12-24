@@ -82,7 +82,7 @@ function stick(s) {
   state.pages[current].push({ id: s.id, ...freeSpot(state.pages[current]) });
   if (--state.own[s.id] <= 0) delete state.own[s.id];
   save(); renderPage(); renderTray();
-  puni(pageEl.lastElementChild);
+  puni(pageEl.lastElementChild); boing();
   say('ぺたっ！指で すきな場所に うごかしてね♡');
 }
 
@@ -169,7 +169,7 @@ pageEl.addEventListener('pointermove', e => {
 });
 const drop = e => {
   if (!drag || e.pointerId !== drag.id) return;
-  if (drag.moved) save(); else { puni(drag.el); say('ぷにっ♪'); }
+  if (drag.moved) save(); else { puni(drag.el); boing(); say('ぼよ〜ん♪'); }
   drag = null;
 };
 pageEl.addEventListener('pointerup', drop);
@@ -305,9 +305,107 @@ $('take').onclick = () => {
   if (prize) { $('tradeModal').hidden = true; showPrize(); }
 };
 
+/* ---- おんがく（4 Music Box Tracks より「cute tune」 作曲 Aureolus_Omicron・CC0） ---- */
+const BGM_URL = 'bgm.mp3?v=3.40';
+const BGM_PAD = .5, BGM_LEN = 6048006 / 44100; // 前後の のりしろを のぞいた まん中だけを くり返す
+let audio = null, bgm = null, gain = null, musicOn = false, volume = 50;
+try {
+  musicOn = localStorage.getItem('tokimeki-seal-music') === 'on';
+  const v = localStorage.getItem('tokimeki-seal-volume');
+  if (v !== null && v >= 0 && v <= 100) volume = Number(v);
+} catch { /* 保存できなくても 鳴らせる */ }
+const loudness = () => 1.5 * (volume / 100) ** 1.5; // 耳には このくらいの 曲線が 自然に 聞こえる
+async function loadBgm() { // オンにした 人だけが 読みこむ
+  const ctx = audio, res = await fetch(BGM_URL);
+  if (!res.ok) throw new Error('bgm');
+  const data = await res.arrayBuffer();
+  const sound = await new Promise((ok, ng) => ctx.decodeAudioData(data, ok, ng));
+  const src = ctx.createBufferSource();
+  gain = ctx.createGain();
+  src.buffer = sound;
+  src.loop = true; src.loopStart = BGM_PAD; src.loopEnd = BGM_PAD + BGM_LEN;
+  gain.gain.value = loudness();
+  src.connect(gain).connect(ctx.destination);
+  src.start(0, BGM_PAD);
+  return src;
+}
+function syncMusic() { // 画面を さわった あとでないと、スマホは 音を 出せない
+  $('music').textContent = musicOn ? '♪ オン' : '♪ オフ';
+  $('music').classList.toggle('on', musicOn);
+  $('musicSw').textContent = musicOn ? 'オン' : 'オフ';
+  $('musicSw').setAttribute('aria-checked', musicOn);
+  if (!musicOn || document.hidden) { audio?.suspend(); return; }
+  if (!audio) {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx || (navigator.userActivation && !navigator.userActivation.hasBeenActive)) return;
+    audio = new Ctx();
+  }
+  audio.resume();
+  bgm ||= loadBgm().catch(() => {
+    bgm = null; musicOn = false; syncMusic();
+    say('おんがくを 読みこめなかったよ。電波の いいところで もういちど ためしてね');
+  });
+}
+const remember = (key, value) => { try { localStorage.setItem(`tokimeki-seal-${key}`, value); } catch { /* つぎに 開いたときは はじめの 設定 */ } };
+function openSound(open) {
+  $('sound').hidden = !open;
+  $('music').setAttribute('aria-expanded', open);
+}
+function setMusic(on) {
+  musicOn = on;
+  remember('music', on ? 'on' : 'off');
+  syncMusic();
+  say(on ? 'おんがく スタート♪ 聞こえないときは 音量と マナーモードを みてね' : 'おんがくを とめたよ');
+}
+$('volume').value = volume;
+$('volNum').textContent = volume;
+$('volume').oninput = () => {
+  volume = Number($('volume').value);
+  $('volNum').textContent = volume;
+  gain?.gain.setTargetAtTime(loudness(), audio.currentTime, .03);
+};
+$('volume').onchange = () => remember('volume', volume);
+$('music').onclick = () => openSound($('sound').hidden);
+$('musicSw').onclick = () => setMusic(!musicOn);
+document.addEventListener('pointerdown', e => { if (!e.target.closest('#sound, #music')) openSound(false); });
+document.addEventListener('visibilitychange', syncMusic);
+document.addEventListener('click', e => { if (musicOn && audio?.state !== 'running' && !e.target.closest('#music, #sound')) syncMusic(); });
+
+/* ---- ぼよ〜ん（シールを さわったときの音。その場で つくる） ---- */
+let fx = null, boingOn = true;
+try { boingOn = localStorage.getItem('tokimeki-seal-boing') !== 'off'; } catch { /* はじめは オン */ }
+const BOING = .62; // 長さ（秒）
+function playBoing(ctx, out, t, rate) { // 音の高さが はずみながら おさまっていく
+  const n = 48, curve = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    const x = i / (n - 1) * BOING;
+    curve[i] = rate * (230 + 190 * Math.exp(-3.2 * x) * Math.sin(2 * Math.PI * 7.5 * x) + 60 * x);
+  }
+  for (const [type, k, v] of [['triangle', 1, .5], ['sine', 2, .16]]) {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type; o.detune.value = 1200 * Math.log2(k);
+    o.frequency.setValueCurveAtTime(curve, t, BOING);
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(v, t + .012);
+    g.gain.exponentialRampToValueAtTime(.001, t + BOING);
+    o.connect(g).connect(out);
+    o.start(t); o.stop(t + BOING);
+  }
+}
+function boing() {
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  if (!boingOn || !Ctx) return;
+  fx ||= new Ctx();
+  const go = () => playBoing(fx, fx.destination, fx.currentTime + .01, .85 + Math.random() * .4); // まいかい 少し ちがう高さ
+  if (fx.state === 'running') go(); else fx.resume().then(go, () => {});
+}
+const showBoing = () => { $('boingSw').textContent = boingOn ? 'オン' : 'オフ'; $('boingSw').setAttribute('aria-checked', boingOn); };
+$('boingSw').onclick = () => { boingOn = !boingOn; remember('boing', boingOn ? 'on' : 'off'); showBoing(); boing(); };
+showBoing();
+
 // アプリの中のブラウザは 高さを 大きめに 伝えることがあるので、本当に 見えている 高さに 合わせる
 function fit() {
-  if (document.activeElement?.matches('input, select')) return; // キーボードが 出ている あいだは 変えない
+  if (document.activeElement?.matches('input:not([type=range]), select')) return; // キーボードが 出ている あいだは 変えない
   document.querySelector('main').style.height = `${Math.floor(Math.min(innerHeight, (window.visualViewport?.height || innerHeight) * (window.visualViewport?.scale || 1)))}px`;
 }
 addEventListener('resize', fit);
@@ -322,3 +420,4 @@ renderPage();
 renderTray();
 save();
 say(HELP);
+syncMusic();

@@ -5,7 +5,7 @@ from playwright.sync_api import sync_playwright
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / 'docs' / 'images'
 URL = 'http://seal.test/'
-TYPES = {'.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.png': 'image/png'}
+TYPES = {'.mp3': 'audio/mpeg', '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.png': 'image/png'}
 MARK = """list => { document.querySelectorAll('.mk').forEach(e => e.remove());
   for (const [sel, n, side] of list) { const el = typeof sel === 'string' ? document.querySelector(sel) : null; const r = el.getBoundingClientRect();
     const right = Math.min(r.right, innerWidth - 4), left = Math.max(r.left, 4);
