@@ -23,5 +23,5 @@ with sync_playwright() as pw:
     put(point=9, bonus={'day': '', 'n': 0}); p.click('#trade'); p.fill('#input', p.evaluate("makeCode({a:1,b:1,id:'zzzzzz'},'moon')")); p.click('#take'); p.wait_for_timeout(1500)
     assert 'グレードアップ' in p.inner_text('#gotName') and p.is_hidden('#tradeModal'); p.click('#close')
     assert not errs, errs
-    n = p.evaluate("[SEALS.filter(s=>s.rare===3).length, SEALS.length]"); print(n); assert n == [10, 71]
+    n = p.evaluate("[SEALS.filter(s=>s.rare===3).length, SEALS.length]"); print(n); assert n == [10, 72]
     print('プリズム: 合格'); b.close()

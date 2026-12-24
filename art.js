@@ -155,7 +155,21 @@ const reindeer = animal('#d3a078', '#a9dcb0', {
   back: antler + mirror(PA('M24 34Q4 22-2 34Q4 48 20 46z', '#d3a078')),
   mid: '<ellipse cx="50" cy="63" rx="18" ry="13" fill="#fbe6cd"/>', y: 53,
   front: '<circle cx="50" cy="54" r="6" fill="#ff5c6f" stroke="#8a6079" stroke-width="2.500"/><circle cx="48" cy="52" r="1.800" fill="#fff"/>' });
-SEALS.push({ id: 'santa_san', name: 'サンタさん', art: santaSan, rare: 0 }, { id: 'reindeer', name: 'トナカイの ベル', art: reindeer, rare: 0 });
+// トナカイが ひく ソリ（左が トナカイ、右が プレゼントを のせた ソリ）
+const SORI_BODY = 'M46 52Q50 62 60 61H78Q88 60 88 44Q89 36 97 38Q101 40 98 45Q97 66 86 76H56Q44 74 41 58Q40 50 46 52z';
+const DEER_BODY = 'M12 50Q8 44 8 37Q8 25 20 25Q32 25 32 37Q32 42 30 46Q40 48 41 58Q42 66 39 70V82H33V72H21V82H15V68Q11 60 12 50z';
+const sori = svg(
+  `<g fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"><path d="M44 80Q38 88 48 88H92Q99 88 98 81M58 76v12M82 76v12"/><path d="${SORI_BODY}M52 54V38h18v18M68 56V30h18v26"/><path d="${DEER_BODY}M13 27Q6 20 7 10M27 27Q34 20 33 10"/></g>` +
+  '<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M44 80Q38 88 48 88H92Q99 88 98 81M58 76v12M82 76v12" stroke="#8a6079" stroke-width="6"/><path d="M44 80Q38 88 48 88H92Q99 88 98 81M58 76v12M82 76v12" stroke="#ffd166" stroke-width="2.600"/></g>' +
+  PA('M68 30h18v32H68z', '#a9dcf0') + '<path d="M77 30v30M68 40h18" stroke="#fff" stroke-width="3.500"/>' + PA('M77 30Q68 27 70 21Q76 20 77 30Q78 20 84 21Q86 27 77 30z', '#fff3b8') +
+  PA('M51 40h19v24H51z', '#ffe58a') + '<path d="M60.500 40v22M51 49h19" stroke="#ff8fa8" stroke-width="3.500"/>' + PA('M60.500 40Q51 37 53 31Q59 30 60.500 40Q62 30 68 31Q70 37 60.500 40z', '#ff8fa8') +
+  PA(SORI_BODY, '#f0596c') + '<path d="M50 63Q56 68 64 67.500H80Q88 66 91 57" fill="none" stroke="#ffd166" stroke-width="3" stroke-linecap="round"/>' +
+  '<path d="M38 57Q42 60 45 58" fill="none" stroke="#c0392b" stroke-width="2.600" stroke-linecap="round"/>' +
+  ['M13 27Q6 20 7 10M8 18L1 14', 'M27 27Q34 20 33 10M32 18L39 14'].map(d => `<path d="${d}" fill="none" stroke="#8a6079" stroke-width="4.500" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#c08a5a" stroke-width="1.800" stroke-linecap="round"/>`).join('') +
+  PA(DEER_BODY, '#d3a078') + PA('M9 31Q2 27 1 32Q3 38 9 36z', '#d3a078') + PA('M31 31Q38 27 39 32Q37 38 31 36z', '#d3a078') +
+  '<path d="M12 48Q21 54 30 47L30 52Q21 58 12 53z" fill="#7cc98d" stroke="#8a6079" stroke-width="1.800" stroke-linejoin="round"/><circle cx="21" cy="56" r="3.200" fill="#ffd166" stroke="#8a6079" stroke-width="1.600"/>' +
+  '<g fill="#4d3a49"><circle cx="15" cy="36" r="2.200"/><circle cx="25" cy="36" r="2.200"/></g><g fill="#fff"><circle cx="15.700" cy="35.200" r=".8"/><circle cx="25.700" cy="35.200" r=".8"/></g><circle cx="20" cy="41" r="3.600" fill="#ff5c6f" stroke="#8a6079" stroke-width="1.500"/><g fill="#ffa9b8" opacity=".8"><circle cx="11.500" cy="40.500" r="2"/><circle cx="28.500" cy="40.500" r="2"/></g>');
+SEALS.push({ id: 'santa_san', name: 'サンタさん', art: santaSan, rare: 0 }, { id: 'reindeer', name: 'トナカイの ベル', art: reindeer, rare: 0 }, { id: 'sori', name: 'トナカイの ソリ', art: sori, rare: 0 });
 
 /* ---- ヒーローと かいじゅう ---- */
 const brows = (y, c = LINE) => mirror(`<path d="M30 ${y - 11}l15 5" stroke="${c}" stroke-width="4" stroke-linecap="round"/>`);
