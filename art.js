@@ -166,11 +166,6 @@ const prismArt = id => inner(SEALS.find(s => s.id === id).art).replaceAll('fill=
 const prismStars = spark(8, 18, 10, '#ffe45c', 1) + spark(93, 26, 8, '#8fdcff', 2) + spark(10, 84, 7, '#ff9fd0', 3) + spark(91, 82, 10, '#ffe45c', 2);
 const PRISM_ARTS = PRISM.map(([id]) => prismArt(id));
 SEALS.push(...PRISM.map(([id, name], i) => ({ id: `pr_${id}`, name: `プリズム ${name}`, art: svg(prismDefs + PRISM_ARTS[i] + prismStars), rare: 3 })));
-const halfId = (a, b) => 'h_' + [a, b].map(id => PRISM.findIndex(p => `pr_${p[0]}` === id)).sort().join('');
-PRISM.forEach(([, a], i) => PRISM.forEach(([, b], j) => {
-  if (i < j) SEALS.push({ id: `h_${i}${j}`, name: `ハーフ ${a}×${b}`, rare: 4,
-    art: svg(`${prismDefs}<g clip-path="url(#halfL)">${PRISM_ARTS[i]}</g><g clip-path="url(#halfR)">${PRISM_ARTS[j]}</g><path d="M50 4V96" stroke="#fff" stroke-width="2" stroke-dasharray="4 3" stroke-linecap="round"/>${prismStars}${spark(50, 0, 9, '#ff9fd0', 1)}`) });
-}));
 
 const ANIMALS = ['reindeer', 'squirrel', 'panda', 'rabbit', 'bear', 'fox', 'tanuki', 'frog', 'elephant', 'sheep', 'koala'];
 const FRIEND_RE = /^(egg|sprout|berry|sleep|santa|santa_san|gold|chick|cat|seal|hog)2?$/;

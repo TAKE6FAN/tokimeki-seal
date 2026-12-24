@@ -90,6 +90,21 @@ def main():
               for (const x of s) { const d = document.createElement('div'); d.style.cssText = 'text-align:center;font:bold 14px/1.35 "BIZ UDPGothic",Meiryo,sans-serif;color:#4a3348';
                 d.innerHTML = `<div style="width:${cat === 'ultra' ? 130 : 84}px;margin:14px auto ${cat === 'ultra' ? 40 : 12}px">${x.art}</div>`; d.append(x.name + (x.rare === 1 ? ' ★' : '')); g.append(d); } return s.length }""", cat)
             p.locator('#g').screenshot(path=str(OUT / f'zukan_{cat}.png')); print(cat, n)
+        # プリズムとハーフ
+        for name, ids in (('prism', "s.rare === 3"), ('half', "['h_03', 'h_17', 'h_25', 'h_48', 'h_69'].includes(s.id)")):
+            p = new(700, 400, False)
+            p.evaluate("""() => { const s = SEALS.filter(s => COND); document.body.style.cssText = 'background:#fff;height:auto'; document.body.innerHTML = '<div id="g"></div>'; const g = document.getElementById('g');
+              g.style.cssText = 'display:grid;grid-template-columns:repeat(5,1fr);gap:18px 8px;padding:20px 12px;background:#fff';
+              for (const x of s) { const d = document.createElement('div'); d.style.cssText = 'text-align:center;font:bold 14px/1.35 "BIZ UDPGothic",Meiryo,sans-serif;color:#4a3348'; d.innerHTML = `<div style="width:84px;margin:14px auto 14px">${x.art}</div>`; d.append(x.name.replace(' ', '\\n')); d.style.whiteSpace = 'pre-line'; g.append(d); } }""".replace('COND', ids))
+            p.locator('#g').screenshot(path=str(OUT / f'zukan_{name}.png'))
+        p = new()
+        old = "const s = JSON.parse(localStorage.getItem('tokimeki-seal-v1')); Object.assign(s, X); localStorage.setItem('tokimeki-seal-v1', JSON.stringify(s))"
+        p.evaluate(old.replace('X', '{point: 7}')); p.reload(); p.evaluate(MARK, [['#count', '1']]); shot(p, 'point')
+        p.evaluate(old.replace('X', "{point: 9, seen: SEALS.filter(s => s.rare === 3 && s.id !== 'pr_cat').map(s => s.id)}")); p.reload()
+        p.click('#gacha'); p.wait_for_timeout(1500); p.click('#close'); p.wait_for_timeout(1500); shot(p, 'prize'); p.click('#close')
+        p.evaluate(old.replace('X', "{pages: [[{id: 'pr_cat', x: 28, y: 32}, {id: 'pr_egg', x: 68, y: 55}]]}")); p.reload()
+        p.evaluate(MARK, [['#page .seal[data-i="0"]', '1'], ['#page .seal[data-i="1"]', '2']]); shot(p, 'fuse1'); p.evaluate(MARK, [])
+        move(p, 0, .68, .55); p.wait_for_timeout(1500); shot(p, 'fuse2')
         # こうかんの流れ図
         p = new(700, 400, False)
         p.evaluate("""() => { const a = id => BY_ID.get(id).art;
