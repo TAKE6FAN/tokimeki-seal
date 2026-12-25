@@ -2,8 +2,8 @@
 /* ---- きろく（読みこむときに中身をチェック） ---- */
 const KEY = 'tokimeki-seal-v1';
 const clamp = v => Math.min(92, Math.max(8, Number(v) || 50));
-const PAGE_NAMES = ['いちごミルク', 'ソーダ', 'ラベンダー', 'てんし', 'あくま', 'もり', 'うみ', 'さばく', 'しばふ', 'クリスマス', 'お正月', 'ハート', 'ソフト', 'まち', 'うちゅう'];
-const TAB_ORDER = [0, 2, 1, 3, 4, 7, 5, 6, 9, 14, 10, 11, 12, 8, 13]; // 長い名前を 上下に そろえて、2段に おさめる
+const PAGE_NAMES = ['いちごミルク', 'ソーダ', 'ラベンダー', 'てんし', 'あくま', 'もり', 'うみ', 'さばく', 'しばふ', 'クリスマス', 'お正月', 'ハート', 'ソフト', 'まち', 'うちゅう', 'ユニコーン'];
+const TAB_ORDER = [0, 2, 14, 1, 3, 4, 8, 6, 9, 15, 10, 11, 12, 7, 5, 13]; // 長い名前を 上下に そろえて、2段に おさめる
 const NEW_IN_V3 = ['santa_san', 'reindeer'];
 const NEW_IN_V4 = [...HEROES, ...KAIJUS].map(([id]) => id);
 const NEW_IN_V5 = ['sori'];
@@ -325,7 +325,7 @@ $('take').onclick = () => {
 };
 
 /* ---- おんがく（4 Music Box Tracks より「cute tune」 作曲 Aureolus_Omicron・CC0） ---- */
-const BGM_URL = 'bgm.mp3?v=3.51';
+const BGM_URL = 'bgm.mp3?v=3.60';
 const BGM_PAD = .5, BGM_LEN = 6048006 / 44100; // 前後の のりしろを のぞいた まん中だけを くり返す
 let audio = null, bgm = null, gain = null, musicOn = false, volume = 50;
 try {

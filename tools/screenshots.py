@@ -83,7 +83,7 @@ def main():
         q.evaluate(MARK, []); q.click('#take'); q.evaluate(MARK, [['#tradeMsg', '3'], ['#friends', '4']]); card(q, 'take2'); print(q.inner_text('#tradeMsg'))
         # シート
         p = new()
-        for i in range(15):
+        for i in range(16):
             p.click(f'#tabs button[data-page="{i}"]'); p.locator('#page').screenshot(path=str(OUT / f'sheet{i + 1}.png'))
         # ずかん
         p = new(700, 400, False)
