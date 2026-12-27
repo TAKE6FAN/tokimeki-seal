@@ -29,6 +29,7 @@ const makeCode = (me, sealId) => {
   const body = `tk-${me.a}${me.b}-${me.id}-${sealId}-${randomText(4)}${me.nick ? `-n${toHex(me.nick)}` : ''}`;
   return `${body}-${checksum(body)}`;
 };
+const PAGE_MAX = 200; // 1まいの シートに はれる 数
 const GOAL = 10, TRADE_POINTS = 3; // 10まいで プリズム1まい。こうかんで かぞえるのは 1日3まいまで
 function parseCode(text) {
   const m = String(text).toLowerCase().match(/(tk-([0-7])([0-7])-([a-z0-9]{6})-([a-z0-9_]{1,12})-[a-z0-9]{4}(?:-n((?:[0-9a-f]{4}){1,16}))?)-([a-z0-9]{4})/);
@@ -52,8 +53,9 @@ function load() {
     }
     const gifts = [...(d.v >= 2 ? [] : NEW_IN_V2), ...(d.v >= 3 ? [] : NEW_IN_V3), ...(d.v >= 4 ? [] : NEW_IN_V4), ...(d.v >= 5 ? [] : NEW_IN_V5)]; // まえの版の人にも くばる
     for (const id of gifts) own[id] = (own[id] || 0) + 1;
-    const pages = PAGE_NAMES.map((_, i) => (d.pages[i] || []).filter(p => BY_ID.has(p.id)).slice(0, 200)
+    const pages = PAGE_NAMES.map((_, i) => (d.pages[i] || []).filter(p => BY_ID.has(p.id))
       .map(p => ({ id: p.id, x: clamp(p.x), y: clamp(p.y) })));
+    for (const list of pages) for (const p of list.splice(PAGE_MAX)) own[p.id] = (own[p.id] || 0) + 1; // あふれた ぶんは 手元に もどす
     const me = d.me && /^[a-z0-9]{6}$/.test(d.me.id) ? { a: word(d.me.a), b: word(d.me.b), id: d.me.id, nick: cleanNick(d.me.nick) } : fresh.me;
     const friends = {};
     for (const [id, f] of Object.entries(d.friends || {}).slice(0, 200)) {
@@ -83,6 +85,7 @@ function freeSpot(list) {
 }
 function stick(s) {
   if (!state.own[s.id]) return;
+  if (state.pages[current].length >= PAGE_MAX) return say('この シートは いっぱいだよ。ほかの シートに はってね');
   setPeel(false);
   state.pages[current].push({ id: s.id, ...freeSpot(state.pages[current]) });
   if (--state.own[s.id] <= 0) delete state.own[s.id];
@@ -325,7 +328,7 @@ $('take').onclick = () => {
 };
 
 /* ---- おんがく（4 Music Box Tracks より「cute tune」 作曲 Aureolus_Omicron・CC0） ---- */
-const BGM_URL = 'bgm.mp3?v=3.60';
+const BGM_URL = 'bgm.mp3?v=3.61';
 const BGM_PAD = .5, BGM_LEN = 6048006 / 44100; // 前後の のりしろを のぞいた まん中だけを くり返す
 let audio = null, bgm = null, gain = null, musicOn = false, volume = 50;
 try {
