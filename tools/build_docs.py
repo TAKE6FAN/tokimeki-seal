@@ -42,7 +42,7 @@ def blocks(text):
     for line in text.splitlines():
         s = line.strip()
         if not s: out.append(('blank', '')); continue
-        for kind, pat in (('h1', r'# (.+)'), ('h2', r'## (.+)'), ('h3', r'### (.+)'), ('note', r'> (.+)'), ('ul', r'- (.+)'), ('ol', r'\d+\. (.+)'), ('break', r'(\\pagebreak)'), ('img', r'(!\[.+)'), ('img', r'(!\[\].+)'), ('row', r'(\|.+\|)')):
+        for kind, pat in (('h1', r'# (.+)'), ('h2', r'## (.+)'), ('h3', r'### (.+)'), ('note', r'> (.+)'), ('ul', r'- (.+)'), ('ol', r'\d+\. (.+)'), ('break', r'(\\pagebreak)'), ('cols', r'\{cols=([\d,]+)\}'), ('img', r'(!\[.+)'), ('img', r'(!\[\].+)'), ('row', r'(\|.+\|)')):
             m = re.fullmatch(pat, s)
             if m: break
         else: kind, m = 'p', None
@@ -73,9 +73,10 @@ def make_docx(items, path):
     h = d.styles['Heading 1']; h.font.color.rgb = RGBColor(255, 255, 255); shade(h.element.get_or_add_pPr(), PINK)
     d.styles['Heading 2'].font.color.rgb = RGBColor(0xB0, 0x2E, 0x68)
     f = sec.footer.paragraphs[0]; f.alignment = AL.CENTER; field(f, 'PAGE', '1')
-    title, cover, brk, num = '', True, False, None
+    title, cover, brk, num, cols = '', True, False, None, None
     for i, (kind, body) in enumerate(items):
         if kind == 'break': brk = True; continue
+        if kind == 'cols': cols = [int(x) for x in body.split(',')]; continue  # 次の表の 列の はば（mm）
         if kind != 'ol': num = None
         if kind == 'h1':
             title = body; p = d.add_paragraph(); p.paragraph_format.space_before = Pt(70); p.alignment = AL.CENTER
@@ -103,15 +104,16 @@ def make_docx(items, path):
                     q = c.add_paragraph(cap, 'Caption'); q.alignment = AL.CENTER
             q = d.add_paragraph(); q.paragraph_format.space_after = Pt(0); q.paragraph_format.line_spacing = Pt(6)
         elif kind == 'table':
-            n = len(body[0]); widths = {2: (45, 115), 3: (16, 50, 94)}[n]
-            if n == 3: widths = (50, 48, 62) if len(body[0][0]) > 5 else (30, 32, 98) if body[0][0] != '番号' else (16, 50, 94)
+            n = len(body[0]); widths = cols or {2: (45, 115), 3: (16, 50, 94)}[n]
+            if n == 3 and not cols: widths = (50, 48, 62) if len(body[0][0]) > 5 else (30, 32, 98) if body[0][0] != '番号' else (16, 50, 94)
+            cols = None; assert len(widths) == n and {len(c) for c in body} == {n}, body[0]
             t = d.add_table(rows=0, cols=n); t.style = 'Table Grid'; t.alignment = WD_TABLE_ALIGNMENT.CENTER; t.autofit = False
             for ri, cells in enumerate(body):
                 row = t.add_row(); pr = row._tr.get_or_add_trPr(); pr.append(OxmlElement('w:cantSplit'))
                 if ri == 0: pr.append(OxmlElement('w:tblHeader'))
                 for c, text, w in zip(row.cells, cells, widths):
                     c.width = Mm(w); p = rich(c.paragraphs[0], text); p.paragraph_format.space_before = p.paragraph_format.space_after = Pt(3); p.paragraph_format.line_spacing = 1.1
-                    if ri < len(body) - 1: p.paragraph_format.keep_with_next = True
+                    if ri < (len(body) - 1 if len(body) < 13 else 2): p.paragraph_format.keep_with_next = True
                     if ri == 0:
                         shade(c._tc.get_or_add_tcPr(), 'FCE1EC')
                         for r in p.runs: r.bold = True
@@ -125,6 +127,7 @@ def make_docx(items, path):
         else:
             p = rich(d.add_paragraph(style='List Bullet' if kind == 'ul' else None), body)
             if kind == 'p' and body.startswith('**http'): p.alignment = AL.CENTER
+            elif kind == 'p' and re.fullmatch(r'\*\*[^*]+\*\*', body): p.paragraph_format.keep_with_next = True
     c = d.core_properties; c.title, c.author, c.last_modified_by, c.comments = f'{title} {path.stem.split("_")[1]}', title, title, ''
     d.save(path); return title
 
@@ -133,7 +136,7 @@ def make_html(items, path):
     esc = lambda s: re.sub(r'\*\*(.+?)\*\*', r'<b>\1</b>', html.escape(s))
     out, lst = [], None
     for kind, body in items:
-        if kind == 'break': continue
+        if kind in ('break', 'cols'): continue
         if lst and kind != lst: out.append(f'</{lst}>'); lst = None
         if kind in ('ul', 'ol'):
             if not lst: out.append(f'<{kind}>'); lst = kind
