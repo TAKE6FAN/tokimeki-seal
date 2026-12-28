@@ -13,6 +13,7 @@ header{position:relative}
 #sound label{display:block;margin-top:8px}
 #sound p button{min-width:72px;padding:8px;border-radius:99px;background:#f0e4ed;font-size:13px;font-weight:700}
 #sound p button[aria-checked=true]{background:#ff9cc2;color:#5a2a45}
+#sound .tip{margin-top:10px;padding-top:8px;border-top:2px dotted #ffc4dc;font-size:12px;line-height:1.5}
 h1{text-align:center;font-size:21px;color:#f06fa4;letter-spacing:.08em;text-shadow:2px 2px 0 #fff,4px 4px 0 #ffd0e3}
 .hello{display:flex;align-items:center;gap:8px;margin:4px 0}
 #mascot{width:52px;cursor:pointer;flex:none;animation:bob 2.4s ease-in-out infinite}

@@ -328,30 +328,39 @@ $('take').onclick = () => {
 };
 
 /* ---- おんがく（4 Music Box Tracks より「cute tune」 作曲 Aureolus_Omicron・CC0） ---- */
-const BGM_URL = 'bgm.mp3?v=3.61';
+const BGM_URL = 'bgm.mp3?v=3.62';
 const BGM_PAD = .5, BGM_LEN = 6048006 / 44100; // 前後の のりしろを のぞいた まん中だけを くり返す
-let audio = null, bgm = null, gain = null, musicOn = false, volume = 50;
+let audio = null, bgm = null, gain = null, tune = null, begun = 0, stale = false, musicOn = false, volume = 50;
 try {
   musicOn = localStorage.getItem('tokimeki-seal-music') === 'on';
   const v = localStorage.getItem('tokimeki-seal-volume');
   if (v !== null && v >= 0 && v <= 100) volume = Number(v);
 } catch { /* 保存できなくても 鳴らせる */ }
 const loudness = () => 1.5 * (volume / 100) ** 1.5; // 耳には このくらいの 曲線が 自然に 聞こえる
-async function loadBgm() { // オンにした 人だけが 読みこむ
-  const ctx = audio, res = await fetch(BGM_URL);
-  if (!res.ok) throw new Error('bgm');
-  const data = await res.arrayBuffer();
-  const sound = await new Promise((ok, ng) => ctx.decodeAudioData(data, ok, ng));
+function newCtx() {
+  const ctx = new (window.AudioContext || window.webkitAudioContext)();
+  ctx.onstatechange = () => { if (ctx.state === 'interrupted') stale = true; }; // 電話などで 止められた
+  return ctx;
+}
+async function loadBgm(from = 0) { // オンにした 人だけが 読みこむ
+  const ctx = audio;
+  if (!tune) {
+    const res = await fetch(BGM_URL);
+    if (!res.ok) throw new Error('bgm');
+    const data = await res.arrayBuffer();
+    tune = await new Promise((ok, ng) => ctx.decodeAudioData(data, ok, ng));
+  }
   const src = ctx.createBufferSource();
   gain = ctx.createGain();
-  src.buffer = sound;
+  src.buffer = tune;
   src.loop = true; src.loopStart = BGM_PAD; src.loopEnd = BGM_PAD + BGM_LEN;
   gain.gain.value = loudness();
   src.connect(gain).connect(ctx.destination);
-  src.start(0, BGM_PAD);
+  src.start(0, BGM_PAD + from);
+  begun = ctx.currentTime - from;
   return src;
 }
-function syncMusic() { // 画面を さわった あとでないと、スマホは 音を 出せない
+function syncMusic(from) { // 画面を さわった あとでないと、スマホは 音を 出せない
   $('music').textContent = musicOn ? '♪ オン' : '♪ オフ';
   $('music').classList.toggle('on', musicOn);
   $('musicSw').textContent = musicOn ? 'オン' : 'オフ';
@@ -360,13 +369,23 @@ function syncMusic() { // 画面を さわった あとでないと、スマホ�
   if (!audio) {
     const Ctx = window.AudioContext || window.webkitAudioContext;
     if (!Ctx || (navigator.userActivation && !navigator.userActivation.hasBeenActive)) return;
-    audio = new Ctx();
+    audio = newCtx();
   }
   audio.resume();
-  bgm ||= loadBgm().catch(() => {
+  bgm ||= loadBgm(from).catch(() => {
     bgm = null; musicOn = false; syncMusic();
     say('おんがくを 読みこめなかったよ。電波の いいところで もういちど ためしてね');
   });
+}
+// iPhone は、ほかのアプリや 電話から もどると「鳴っている」と 言いながら 音が 出ないことがある。つぎに さわったときに 作りなおす
+function wakeSound() {
+  if (!stale || document.hidden) return;
+  stale = false;
+  fx?.close().catch(() => {}); fx = null;
+  if (!tune || !audio) return; // 読みこみの とちゅうは そのまま
+  const from = (audio.currentTime - begun) % BGM_LEN; // つづきから
+  audio.close().catch(() => {}); audio = bgm = gain = null;
+  syncMusic(from);
 }
 const remember = (key, value) => { try { localStorage.setItem(`tokimeki-seal-${key}`, value); } catch { /* つぎに 開いたときは はじめの 設定 */ } };
 function openSound(open) {
@@ -390,7 +409,8 @@ $('volume').onchange = () => remember('volume', volume);
 $('music').onclick = () => openSound($('sound').hidden);
 $('musicSw').onclick = () => setMusic(!musicOn);
 document.addEventListener('pointerdown', e => { if (!e.target.closest('#sound, #music')) openSound(false); });
-document.addEventListener('visibilitychange', syncMusic);
+document.addEventListener('visibilitychange', () => { if (document.hidden) stale = true; syncMusic(); });
+document.addEventListener('pointerup', wakeSound, true); // シールの 音より 先に
 document.addEventListener('click', e => { if (musicOn && audio?.state !== 'running' && !e.target.closest('#music, #sound')) syncMusic(); });
 
 /* ---- ぼよ〜ん（シールを さわったときの音。その場で つくる） ---- */
@@ -417,7 +437,7 @@ function playBoing(ctx, out, t, rate) { // 音の高さが はずみながら �
 function boing() {
   const Ctx = window.AudioContext || window.webkitAudioContext;
   if (!boingOn || !Ctx) return;
-  fx ||= new Ctx();
+  fx ||= newCtx();
   const go = () => playBoing(fx, fx.destination, fx.currentTime + .01, .85 + Math.random() * .4); // まいかい 少し ちがう高さ
   if (fx.state === 'running') go(); else fx.resume().then(go, () => {});
 }

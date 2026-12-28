@@ -39,6 +39,16 @@ with sync_playwright() as pw:
     f = p.evaluate("""async () => { const x = new OfflineAudioContext(1, 44100, 44100); playBoing(x, x.destination, 0, 1); const d = (await x.startRendering()).getChannelData(0); let k = 0; for (const v of d) k = Math.max(k, Math.abs(v));
       const hz = []; for (let s = 0; s < .5; s += .04) { let c = 0; const a = s * 44100 | 0; for (let i = a + 1; i < a + 1764; i++) if (d[i - 1] < 0 && d[i] >= 0) c++; hz.push(Math.round(c / .04)); } return [k, hz] }"""); print('ぼよ〜ん 最大音量・高さの うつりかわり', f); assert .2 < f[0] < .9 and max(f[1]) > 1.5 * min(f[1])
     assert not errs, errs
+    # ほかのアプリから もどったあと: さわると 音を 作りなおし、曲は つづきから、読みこみは しない
+    assert 'マナーモード' in p.text_content('#sound')
+    hide = lambda v: p.evaluate("v => { Object.defineProperty(document, 'hidden', { value: v, configurable: true }); document.dispatchEvent(new Event('visibilitychange')) }", v)
+    p.evaluate("boingOn = true; 0"); p.click('#page .seal'); until(p, "audio && audio.state === 'running' && fx && fx.state === 'running' && !!tune"); p.wait_for_timeout(1500)
+    p.evaluate("window.old = [audio, fx]; 0"); n = len(got); p.click('#page .seal'); assert p.evaluate("old[0] === audio && old[1] === fx"), 'ふだんは 作りなおさない'
+    hide(True); until(p, "audio.state === 'suspended'"); at = p.evaluate("audio.currentTime - begun"); hide(False); p.click('#page .seal')
+    until(p, "old[0] !== audio && old[1] !== fx && old[0].state === 'closed' && old[1].state === 'closed' && audio.state === 'running' && fx.state === 'running'")
+    now = p.evaluate("audio.currentTime - begun"); print('もどったあとの 曲の位置（秒）', round(at, 2), '→', round(now, 2)); assert at > 1 and at <= now < at + 3 and len(got) == n and p.evaluate("bgm.then(s => s.loop && s.context === audio)")
+    p.click('#music'); p.click('#musicSw'); until(p, "audio.state === 'suspended'"); hide(True); hide(False); p.click('#page .seal'); p.wait_for_timeout(300); assert p.evaluate("!musicOn && !audio && fx.state === 'running'"), '音楽オフなら ぼよ〜んだけ'; hide(True); hide(False); p.click('#page .seal'); assert not errs, errs
+    p.click('#music'); p.click('#musicSw'); until(p, "audio && audio.state === 'running'"); assert len(got) == n and not errs, errs
     # 読みこめないとき
     p2 = c.new_page(); p2.goto(URL); p2.evaluate("localStorage.removeItem('tokimeki-seal-music')"); p2.reload(); p2.route('**/bgm.mp3*', lambda r: r.abort()); p2.click('#music'); p2.click('#musicSw'); until(p2, "document.getElementById('talk').textContent.includes('読みこめなかった')"); assert p2.inner_text('#music') == '♪ オフ'
     if len(sys.argv) > 1:
