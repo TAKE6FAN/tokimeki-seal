@@ -71,16 +71,16 @@ def main():
         p.click('#filters button[data-cat=animal]'); p.evaluate(MARK, [['#filters button[data-cat=animal]', '1'], ['#tray', '2']]); shot(p, 'filter'); p.evaluate(MARK, [])
         p.click('#filters button[data-cat=all]')
         # うすい色で 残る シール
-        a = new(); a.click('#tabs button[data-page="13"]'); a.click(item('サンタさん')); a.click('#trade'); a.fill('#nick', 'みかん'); a.select_option('#give', 'santa'); a.click('#make'); a.click('#tradeClose')
+        a = new(); a.click('#tabs button[data-page="13"]'); a.click(item('サンタさん')); a.click('#trade'); a.fill('#nick', 'みかん'); a.click('#nickOk'); a.select_option('#give', 'santa'); a.click('#make'); a.click('#tradeClose')
         a.click('#filters button[data-cat=friend]'); a.evaluate("document.querySelector('#tray [aria-label^=\"サンタさん\"]').scrollIntoView({ inline: 'end' })"); a.evaluate(MARK, [['#tray', '1']]); shot(a, 'away')
         # こうかん: A が作って B が受け取る
-        p.click('#trade'); p.fill('#nick', 'みかん'); p.select_option('#give', 'heart')
+        p.click('#trade'); p.fill('#nick', 'みかん'); p.click('#nickOk'); p.select_option('#give', 'heart')
         p.evaluate(MARK, [['#nick', '1'], ['#give', '2'], ['#make', '3', 'r']]); card(p, 'give1'); p.evaluate(MARK, [])
         p.click('#make'); code = p.input_value('#code'); assert code
         p.evaluate(MARK, [['#code', ''], ['#copy', '4', 'r']]); card(p, 'give2')
         p.evaluate(MARK, []); p.click('#tradeModal summary'); p.evaluate(MARK, [['#tradeModal details', '1']]); card(p, 'sent')
-        q = new(); q.click('#trade'); q.fill('#input', code); q.evaluate(MARK, [['#input', '1'], ['#take', '2', 'r']]); card(q, 'take1')
-        q.evaluate(MARK, []); q.click('#take'); q.evaluate(MARK, [['#tradeMsg', '3'], ['#friends', '4']]); card(q, 'take2'); print(q.inner_text('#tradeMsg'))
+        q = new(); q.click('#trade'); q.evaluate(MARK, [['#paste', '1']]); card(q, 'take1')
+        q.evaluate(MARK, []); q.fill('#input', code); q.click('#take'); q.wait_for_timeout(400); q.evaluate(MARK, [['#tradeMsg', '2'], ['#friends', '3']]); card(q, 'take2'); print(q.inner_text('#tradeMsg'))
         # シート
         p = new()
         for i in range(16):

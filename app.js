@@ -311,10 +311,11 @@ $('copy').onclick = async () => {
   try { ok = document.execCommand('copy'); } catch { /* 長おしを おねがいする */ }
   $('tradeMsg').textContent = ok ? done : 'コードを 長おしして コピーしてね';
 };
-$('take').onclick = () => {
+function receive() {
   const got = parseCode($('input').value);
   const fail = !got ? 'コードが ちがうみたい' : got.from === state.me.id ? 'じぶんの コードは つかえないよ'
     : state.used.includes(got.code) ? 'その コードは もう つかったよ' : '';
+  $('input').blur(); // キーボードを しまう
   if (fail) { $('tradeMsg').textContent = fail; return; }
   state.own[got.sealId] = Math.min(999, (state.own[got.sealId] || 0) + 1);
   state.used = [...state.used, got.code].slice(-500);
@@ -325,10 +326,40 @@ $('take').onclick = () => {
   $('input').value = '';
   $('tradeMsg').textContent = `${nameOf(got)}から「${BY_ID.get(got.sealId).name}」が とどいたよ！${isNew ? ' あたらしい ともだちだね♪' : ''}`;
   if (prize) { $('tradeModal').hidden = true; showPrize(); }
+}
+const showMsg = () => $('tradeMsg').scrollIntoView({ block: 'nearest' });
+$('take').onclick = () => { receive(); showMsg(); };
+$('paste').onclick = async () => { // コピーした コードを よんで、そのまま うけとる
+  let text = null;
+  try { text = await navigator.clipboard.readText(); } catch { /* よめない ブラウザや、「ペースト」を 押さなかったとき */ }
+  const code = text?.match(/tk-[a-z0-9_-]+/i);
+  if (code) { $('input').value = code[0].slice(0, 300); receive(); }
+  else $('tradeMsg').textContent = text === null ? 'うまく はりつけられなかったよ。上の らんを 長くおして「ペースト」を えらんでね'
+    : 'コードが コピーされていないみたい。「tk-」から はじまる 文字を コピーしてね';
+  showMsg();
 };
+$('nick').onkeydown = $('input').onkeydown = e => {
+  if (e.key !== 'Enter' || e.isComposing) return;
+  if (e.target.id === 'input') { receive(); showMsg(); } else e.target.blur();
+};
+$('nickOk').onclick = () => $('nick').blur();
+$('tradeModal').onclick = e => { if (e.target === e.currentTarget) document.activeElement?.blur(); }; // まわりを 押すと キーボードを しまう
+// スマホで らんを さわると、その らんだけを キーボードの 上に 大きく 見せる
+function typing() {
+  const box = $('tradeModal'), el = document.activeElement, vv = window.visualViewport;
+  const now = matchMedia('(pointer: coarse)').matches && el?.matches('#nick, #input') ? el.closest('.part') : null;
+  box.classList.toggle('typing', !!now);
+  box.querySelectorAll('.part').forEach(p => p.classList.toggle('now', p === now));
+  box.style.top = now && vv ? `${vv.offsetTop}px` : '';
+  box.style.height = now && vv ? `${vv.height}px` : '';
+}
+$('tradeModal').addEventListener('focusin', e => { if (e.target.matches('#nick, #input')) typing(); });
+$('tradeModal').addEventListener('focusout', () => setTimeout(typing, 250)); // すぐ もどすと、押した ボタンが 逃げてしまう
+window.visualViewport?.addEventListener('resize', typing);
+window.visualViewport?.addEventListener('scroll', typing);
 
 /* ---- おんがく（4 Music Box Tracks より「cute tune」 作曲 Aureolus_Omicron・CC0） ---- */
-const BGM_URL = 'bgm.mp3?v=3.62';
+const BGM_URL = 'bgm.mp3?v=3.63';
 const BGM_PAD = .5, BGM_LEN = 6048006 / 44100; // 前後の のりしろを のぞいた まん中だけを くり返す
 let audio = null, bgm = null, gain = null, tune = null, begun = 0, stale = false, musicOn = false, volume = 50;
 try {

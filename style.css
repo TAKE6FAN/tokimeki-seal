@@ -101,7 +101,15 @@ small{font-weight:400;font-size:11px}
 #filters button{flex:1 0 auto;border-radius:99px;background:#f7eef5;font-size:clamp(9.4px,2.9vw,11px);padding:5px 1px;white-space:nowrap}
 #goal{background:#fff4b8;border-radius:99px;padding:3px 9px;font-size:11px;font-weight:700;color:#7a5a30;white-space:nowrap}
 .wide .hint{font-size:11px;margin:-2px 0 4px;opacity:.85}
-.wide #tradeClose{position:sticky;bottom:0}
+.wide #tradeClose{position:sticky;bottom:0;box-shadow:0 18px 0 12px #fff}
+.wide #paste{width:100%;background:#ff9fc4;color:#5a2a45;font-size:15px;padding:11px;margin-bottom:6px}
+#tradeMsg{scroll-margin-bottom:64px}
+#tradeModal:not(.typing) #nickOk{display:none}
+/* キーボードが 出ている あいだは、いま 書いている らんだけを 上に 出す */
+#tradeModal.typing{align-items:flex-start;bottom:auto;padding-top:8px}
+#tradeModal.typing .card{max-height:calc(100% - 8px)}
+#tradeModal.typing .card>:not(h2):not(.now){display:none}
+#tradeModal.typing .now input{border-color:#f06fa4;box-shadow:0 0 0 3px #ffd0e3}
 #filters button[aria-pressed=true]{background:#ff9fc4;color:#fff}
 .item.ur{background:#fff4b8;box-shadow:inset 0 0 0 2px #ffca28}
 .ur svg{animation:glow 1.6s linear infinite}

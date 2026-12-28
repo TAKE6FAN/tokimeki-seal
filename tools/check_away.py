@@ -9,7 +9,7 @@ with sync_playwright() as pw:
     total = p.locator('#tray .item').count(); assert p.locator('#tray .away').count() == 0 and total == 38
     p.click('#tabs button:text("まち")'); it('サンタさん').click(); assert 'away' in it('サンタさん').get_attribute('class') and it('サンタさん').inner_text() == 'まち' and 'santa_san' not in own()
     # あげる
-    p.click('#trade'); p.fill('#nick', 'みかん'); p.select_option('#give', 'santa'); p.click('#make'); p.click('#tradeClose'); assert it('サンタ ぽわたま').inner_text() == '🎁' and p.locator('#tray .item').count() == total
+    p.click('#trade'); p.fill('#nick', 'みかん'); p.click('#nickOk'); p.select_option('#give', 'santa'); p.click('#make'); p.click('#tradeClose'); assert it('サンタ ぽわたま').inner_text() == '🎁' and p.locator('#tray .item').count() == total
     p.click('#tabs button:text("うみ")'); p.screenshot(path='dist/away.png')
     it('サンタ ぽわたま').click(); print(talk()); assert 'プレゼントしたよ' in talk() and p.locator('#page .seal').count() == 0
     it('サンタさん').click(); print(talk()); assert '「まち」に いるよ' in talk() and p.get_attribute('#tabs [aria-current=true]', 'data-page') == '13' and p.locator('#page .seal').count() == 1 and 'santa_san' not in own(), '押しても 増えない'
